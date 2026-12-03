@@ -1,0 +1,2216 @@
+<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Tengku &amp; Syamimi — Wedding Invitation</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Cormorant Garamond & Plus Jakarta Sans -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400;1,600&family=Plus+Jakarta+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <!-- Three.js for Interactive 3D Floral Background -->
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        ivory: '#FAF8F5',
+                        ivoryDark: '#F2EDE4',
+                        sage: {
+                            50: '#F4F7F4',
+                            100: '#E3EAE3',
+                            200: '#C7D6C7',
+                            500: '#6B826B',
+                            600: '#556B55',
+                            700: '#435543',
+                            800: '#354335',
+                        },
+                        gold: {
+                            100: '#F8F1E3',
+                            300: '#E2C999',
+                            400: '#D4B375',
+                            500: '#C5A059',
+                            600: '#A6823E',
+                        },
+                        charcoal: '#2C2A29',
+                        muted: '#6E6A66'
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'system-ui', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        /* Base styling & translucent backdrop compatibility */
+        body {
+            background-color: #FAF8F5;
+            color: #2C2A29;
+            overflow-x: hidden;
+        }
+
+        /* 3D Doorway Perspective & Hinge Animations */
+        .doorway-perspective {
+            perspective: 1600px;
+            perspective-origin: 50% 45%;
+        }
+
+        .door-panel-left,
+        .door-panel-right {
+            transform-style: preserve-3d;
+            backface-visibility: hidden;
+            transition:
+                transform 1.25s cubic-bezier(0.22, 1, 0.36, 1),
+                box-shadow 1.1s ease,
+                filter 1.1s ease;
+            will-change: transform;
+        }
+
+        .door-panel-left {
+            transform-origin: left center;
+            transform: rotateY(0deg);
+        }
+
+        .door-panel-right {
+            transform-origin: right center;
+            transform: rotateY(0deg);
+        }
+
+        /* Swing twin French/estate doors outward when opened */
+        .doors-open .door-panel-left {
+            transform: rotateY(-116deg);
+            box-shadow: 18px 24px 45px rgba(44, 42, 41, 0.22);
+            filter: brightness(1.03);
+        }
+
+        .doors-open .door-panel-right {
+            transform: rotateY(116deg);
+            box-shadow: -18px 24px 45px rgba(44, 42, 41, 0.22);
+            filter: brightness(1.03);
+        }
+
+        /* Center latch & handle subtle idle breathe */
+        @keyframes latchGlow {
+            0%, 100% {
+                transform: translate(-50%, -50%) scale(1);
+                box-shadow: 0 10px 24px rgba(166, 130, 62, 0.28), 0 0 0 0 rgba(212, 179, 117, 0.35);
+            }
+            50% {
+                transform: translate(-50%, -50%) scale(1.03);
+                box-shadow: 0 14px 30px rgba(166, 130, 62, 0.38), 0 0 0 8px rgba(212, 179, 117, 0);
+            }
+        }
+
+        .door-latch-btn {
+            animation: latchGlow 3s ease-in-out infinite;
+            transition: opacity 0.45s ease, transform 0.45s ease, visibility 0.45s ease;
+        }
+
+        .doors-open .door-latch-btn {
+            opacity: 0;
+            visibility: hidden;
+            pointer-events: none;
+            transform: translate(-50%, -50%) scale(0.85);
+        }
+
+        /* Inner invitation card & shimmer entrance when doors swing open */
+        .inner-invitation-reveal {
+            opacity: 0.72;
+            transform: scale(0.965) translateY(8px);
+            transition:
+                opacity 0.9s cubic-bezier(0.22, 1, 0.36, 1) 0.22s,
+                transform 1s cubic-bezier(0.22, 1, 0.36, 1) 0.22s,
+                box-shadow 1s ease 0.22s;
+        }
+
+        .doors-open .inner-invitation-reveal {
+            opacity: 1;
+            transform: scale(1) translateY(0);
+            box-shadow: 0 26px 65px -16px rgba(53, 67, 53, 0.2);
+        }
+
+        @keyframes doorwayLightSweep {
+            0% { transform: translateX(-130%) skewX(-18deg); opacity: 0; }
+            35% { opacity: 0.65; }
+            100% { transform: translateX(230%) skewX(-18deg); opacity: 0; }
+        }
+
+        .doorway-shimmer {
+            opacity: 0;
+            pointer-events: none;
+        }
+
+        .doors-open .doorway-shimmer {
+            animation: doorwayLightSweep 1.5s cubic-bezier(0.22, 1, 0.36, 1) 0.18s forwards;
+        }
+
+        /* Fixed Full-Viewport 3D Floral Canvas */
+        #floral-3d-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 0;
+            pointer-events: none;
+            display: block;
+        }
+
+        /* Fixed Full-Viewport Sparkle Trail & Burst Canvas */
+        #sparkle-effects-canvas {
+            position: fixed;
+            inset: 0;
+            width: 100vw;
+            height: 100vh;
+            z-index: 45;
+            pointer-events: none;
+            display: block;
+        }
+
+        /* Subtle Editorial Float & Entrance */
+        @keyframes editorialFadeUp {
+            0% { opacity: 0; transform: translateY(22px) scale(0.985); }
+            100% { opacity: 1; transform: translateY(0) scale(1); }
+        }
+        .animate-editorial-hero {
+            animation: editorialFadeUp 1.1s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+        }
+
+        /* Scroll Reveal Utility */
+        .reveal-on-scroll {
+            opacity: 0;
+            transform: translateY(24px);
+            transition: opacity 0.8s cubic-bezier(0.22, 1, 0.36, 1), transform 0.8s cubic-bezier(0.22, 1, 0.36, 1);
+        }
+        .reveal-on-scroll.is-visible {
+            opacity: 1;
+            transform: translateY(0);
+        }
+
+        /* Ken Burns Effect for Slideshow Fallback Video */
+        @keyframes kenBurns {
+            0% { transform: scale(1) translate(0, 0); }
+            50% { transform: scale(1.08) translate(-1%, -1%); }
+            100% { transform: scale(1) translate(0, 0); }
+        }
+        .animate-ken-burns {
+            animation: kenBurns 16s ease-in-out infinite;
+        }
+
+        /* Custom subtle scrollbar */
+        ::-webkit-scrollbar {
+            width: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF8F5;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #C7D6C7;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #6B826B;
+        }
+    </style>
+</head>
+<body class="font-sans antialiased selection:bg-sage-200 selection:text-sage-800 relative">
+
+    <!-- Background Music Audio Player (Replace src with your own MP3 file path or URL) -->
+    <audio id="bg-music-player" loop preload="auto">
+        <source id="bg-music-source" src="stopwedding.mpeg" type="audio/mpeg">
+    </audio>
+
+    <!-- Interactive 3D Botanical Flower Background Canvas -->
+    <canvas id="floral-3d-canvas" aria-hidden="true"></canvas>
+
+    <!-- Interactive Sparkle Trail & Touch/Button Burst Canvas -->
+    <canvas id="sparkle-effects-canvas" aria-hidden="true"></canvas>
+
+    <!-- Floating Top Navigation Bar -->
+    <nav id="navbar" class="fixed top-0 inset-x-0 z-40 transition-all duration-300 bg-ivory/75 backdrop-blur-md border-b border-gold-300/30">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between">
+            <!-- Monogram -->
+            <a href="#invitation" class="font-serif text-2xl font-semibold tracking-wider text-sage-800 flex items-center gap-2">
+                <span id="nav-monogram">T &amp; S</span>
+            </a>
+
+            <!-- Desktop Links -->
+            <div class="hidden md:flex items-center space-x-8 text-sm font-medium text-charcoal/85">
+                <a href="#invitation" class="hover:text-sage-600 transition-colors">Invitation</a>
+                <a href="#our-story" class="hover:text-sage-600 transition-colors">Our Story</a>
+                <a href="#timeline" class="hover:text-sage-600 transition-colors">Timeline</a>
+                <a href="#location" class="hover:text-sage-600 transition-colors">Venue &amp; Map</a>
+                <a href="#rsvp" class="hover:text-sage-600 transition-colors">RSVP</a>
+            </div>
+
+            <!-- Utility Controls: Audio Toggle & Password-Protected Customize Modal -->
+            <div class="flex items-center gap-2 sm:gap-3">
+                <button id="audio-toggle-btn" onclick="toggleAmbientMusic()" title="Toggle Background Music"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium border border-sage-200 bg-white/80 backdrop-blur-sm text-sage-700 hover:bg-sage-50 transition-all shadow-sm">
+                    <i id="audio-icon" data-lucide="volume-x" class="w-4 h-4 text-gold-600"></i>
+                    <span id="audio-label" class="hidden sm:inline">Music Off</span>
+                </button>
+
+                <button onclick="requestCustomizeAccess()" title="Customize Wedding Details (Password Required)"
+                    class="flex items-center gap-1.5 px-3 py-1.5 rounded-full text-xs font-medium bg-sage-700 text-white hover:bg-sage-800 transition-all shadow-sm">
+                    <i data-lucide="lock" class="w-3.5 h-3.5"></i>
+                    <span>Customize</span>
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Bottom Mobile Quick Nav -->
+    <div class="md:hidden fixed bottom-4 inset-x-4 z-40 bg-white/85 backdrop-blur-md border border-gold-300/40 rounded-2xl shadow-lg px-2 py-2 flex justify-around items-center text-[11px] font-medium text-charcoal/85">
+        <a href="#invitation" class="flex flex-col items-center gap-0.5 p-1.5 hover:text-sage-600">
+            <i data-lucide="sparkles" class="w-4 h-4 text-sage-600"></i>
+            <span>Invite</span>
+        </a>
+        <a href="#our-story" class="flex flex-col items-center gap-0.5 p-1.5 hover:text-sage-600">
+            <i data-lucide="heart" class="w-4 h-4 text-sage-600"></i>
+            <span>Video</span>
+        </a>
+        <a href="#timeline" class="flex flex-col items-center gap-0.5 p-1.5 hover:text-sage-600">
+            <i data-lucide="clock" class="w-4 h-4 text-sage-600"></i>
+            <span>Program</span>
+        </a>
+        <a href="#location" class="flex flex-col items-center gap-0.5 p-1.5 hover:text-sage-600">
+            <i data-lucide="map-pin" class="w-4 h-4 text-sage-600"></i>
+            <span>Venue</span>
+        </a>
+        <a href="#rsvp" class="flex flex-col items-center gap-0.5 p-1.5 text-gold-600 font-semibold">
+            <i data-lucide="calendar-check" class="w-4 h-4 text-gold-600"></i>
+            <span>RSVP</span>
+        </a>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- 1. ANIMATED 3D DOORWAY INVITATION HERO SECTION                        -->
+    <!-- ===================================================================== -->
+    <section id="invitation" class="relative z-10 min-h-screen pt-28 pb-16 px-4 sm:px-6 flex flex-col items-center justify-center">
+        <!-- Editorial Subtitle Header -->
+        <div class="text-center mb-6 sm:mb-8 animate-editorial-hero">
+            <span class="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-white/70 backdrop-blur-md border border-gold-300/50 text-[11px] sm:text-xs uppercase tracking-[0.28em] text-sage-700 font-semibold shadow-sm">
+                <i data-lucide="flower-2" class="w-3.5 h-3.5 text-gold-600"></i>
+                <span>Together With Their Families</span>
+            </span>
+            <p id="doorway-instruction" class="mt-2.5 text-xs text-muted italic">
+                Tap the golden latch or doors to swing them open
+            </p>
+        </div>
+
+        <!-- Twin Hinged French / Estate Doors + Revealed Invitation Card -->
+        <div id="doorway-wrapper" class="w-full max-w-2xl mx-auto doorway-perspective animate-editorial-hero">
+            <!-- Outer Architectural Arch / Frame -->
+            <div class="relative rounded-[2.15rem] p-2.5 sm:p-4 bg-gradient-to-b from-gold-300/65 via-ivory/80 to-sage-200/65 border border-gold-400/60 shadow-[0_26px_65px_-16px_rgba(53,67,53,0.18)]">
+                
+                <!-- Inner Chamber Container -->
+                <div class="relative rounded-[1.65rem] overflow-hidden bg-ivory/80 backdrop-blur-md border border-gold-300/50 min-h-[490px] sm:min-h-[540px] flex items-center justify-center">
+
+                    <!-- Shimmer Light Sweep When Doors Open -->
+                    <div aria-hidden="true" class="doorway-shimmer absolute inset-y-0 w-1/2 bg-gradient-to-r from-transparent via-gold-100/80 to-transparent z-10"></div>
+
+                    <!-- Revealed Invitation Card Inside the Open Doors -->
+                    <div id="invitation-inner-card" class="inner-invitation-reveal relative z-10 w-full h-full px-5 py-9 sm:px-12 sm:py-12 text-center">
+                        <div class="border border-gold-400/45 rounded-[1.35rem] px-5 py-8 sm:px-10 sm:py-10 bg-white/65">
+                            <!-- Top Monogram Crest & Close Doors Button -->
+                            <div class="flex items-center justify-between mb-4">
+                                <span class="text-[10px] uppercase tracking-[0.22em] text-sage-700/75 font-semibold hidden sm:inline">Welcome In</span>
+                                <div class="w-12 h-12 rounded-full border border-gold-400/60 bg-ivory/95 mx-auto sm:mx-0 flex items-center justify-center shadow-sm">
+                                    <span id="crest-monogram" class="font-serif text-base font-semibold tracking-widest text-gold-600">T&amp;S</span>
+                                </div>
+                                <button type="button" onclick="toggleInvitationDoors(false)" title="Close the invitation doors"
+                                    class="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-ivory/90 hover:bg-gold-100/80 border border-gold-300/60 text-[10px] uppercase tracking-wider font-medium text-charcoal/75 hover:text-charcoal transition">
+                                    <i data-lucide="door-closed" class="w-3.5 h-3.5 text-gold-600"></i>
+                                    <span>Close</span>
+                                </button>
+                            </div>
+
+                            <p class="uppercase tracking-[0.28em] text-[11px] sm:text-xs text-gold-600 font-semibold mb-3">
+                                Request The Honour Of Your Presence
+                            </p>
+                            
+                            <h1 class="font-serif text-4xl sm:text-6xl font-semibold text-charcoal tracking-tight leading-[1.08]">
+                                <span id="display-groom">Tengku</span>
+                                <span class="block sm:inline font-normal italic text-gold-500 mx-2 text-3xl sm:text-5xl">&amp;</span>
+                                <span id="display-bride">Syamimi</span>
+                            </h1>
+
+                            <!-- Ornamental Divider -->
+                            <div class="flex items-center justify-center gap-3 my-5 sm:my-6">
+                                <span class="w-12 h-px bg-gold-400/60"></span>
+                                <span class="w-2 h-2 rotate-45 border border-gold-500 bg-gold-300/40"></span>
+                                <span class="w-12 h-px bg-gold-400/60"></span>
+                            </div>
+
+                            <p id="display-quote" class="font-serif italic text-base sm:text-xl text-charcoal/80 max-w-md mx-auto mb-6 leading-relaxed">
+                                "Two souls with but a single thought, two hearts that beat as one."
+                            </p>
+
+                            <!-- Date, Time & Venue Editorial Grid -->
+                            <div class="py-3.5 px-4 rounded-2xl bg-ivory/85 border border-sage-200/60 space-y-1 mb-7 max-w-md mx-auto">
+                                <p id="display-date-formatted" class="font-serif text-xl sm:text-3xl font-semibold text-sage-800 tracking-wide">
+                                    Saturday, June 19, 2027
+                                </p>
+                                <p id="display-time-formatted" class="text-[11px] sm:text-xs uppercase tracking-[0.22em] text-muted font-medium">
+                                    Ceremony Begins at 4:00 PM
+                                </p>
+                                <div class="pt-1.5 flex items-center justify-center gap-1.5 text-xs sm:text-base font-medium text-charcoal">
+                                    <i data-lucide="map-pin" class="w-4 h-4 text-gold-600 shrink-0"></i>
+                                    <span id="display-venue-short">The Glasshouse at Seputeh, Kuala Lumpur</span>
+                                </div>
+                            </div>
+
+                            <!-- Primary Hero Actions -->
+                            <div class="flex flex-wrap items-center justify-center gap-3">
+                                <a href="#rsvp" class="px-6 py-2.5 sm:px-7 sm:py-3 rounded-full bg-sage-700 text-white text-xs sm:text-sm font-medium tracking-wide hover:bg-sage-800 transition-all shadow-md hover:shadow-lg">
+                                    Reserve Your Seat
+                                </a>
+                                <button type="button" onclick="downloadICS()" class="px-5 py-2.5 sm:px-6 sm:py-3 rounded-full border border-gold-400 bg-white/90 text-charcoal text-xs sm:text-sm font-medium hover:bg-gold-100/70 transition-all shadow-sm">
+                                    Save the Date
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- LEFT HINGED FRENCH DOOR -->
+                    <div id="left-door" onclick="toggleInvitationDoors(true)" role="button" tabindex="0" aria-label="Open Left Invitation Door"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleInvitationDoors(true);}"
+                        class="door-panel-left cursor-pointer select-none absolute inset-y-0 left-0 w-1/2 z-20 bg-gradient-to-br from-[#FBF8F3] via-[#F3ECE0] to-[#E6DCCB] border-r border-gold-400/70 shadow-lg flex flex-col justify-between p-3 sm:p-6">
+                        <!-- Hinge Pins on Left Edge -->
+                        <div aria-hidden="true" class="absolute left-1 top-10 w-2 h-6 rounded-full bg-gradient-to-b from-gold-300 to-gold-600 shadow-sm"></div>
+                        <div aria-hidden="true" class="absolute left-1 top-1/2 -translate-y-1/2 w-2 h-6 rounded-full bg-gradient-to-b from-gold-300 to-gold-600 shadow-sm"></div>
+                        <div aria-hidden="true" class="absolute left-1 bottom-10 w-2 h-6 rounded-full bg-gradient-to-b from-gold-300 to-gold-600 shadow-sm"></div>
+
+                        <!-- Upper Molded Door Panel -->
+                        <div class="flex-1 border border-gold-400/55 rounded-2xl p-3 sm:p-4 bg-white/30 flex flex-col items-center justify-center text-center relative">
+                            <div class="w-full h-full border border-sage-200/70 rounded-xl flex flex-col items-center justify-center px-2">
+                                <span class="font-serif italic text-xs sm:text-sm text-sage-700/80">The</span>
+                                <span class="font-serif text-lg sm:text-2xl font-semibold tracking-[0.14em] text-charcoal mt-0.5">HONOUR</span>
+                            </div>
+                        </div>
+
+                        <!-- Lower Molded Door Panel -->
+                        <div class="h-28 sm:h-36 mt-3 sm:mt-4 border border-gold-400/55 rounded-2xl p-2.5 bg-sage-50/40 flex items-center justify-center">
+                            <div class="w-full h-full border border-gold-300/60 rounded-xl flex items-center justify-center">
+                                <i data-lucide="sparkles" class="w-5 h-5 text-gold-500/80"></i>
+                            </div>
+                        </div>
+
+                        <!-- Right-Side Gold Door Handle on Left Leaf -->
+                        <div aria-hidden="true" class="absolute right-2.5 sm:right-3.5 top-1/2 -translate-y-1/2 flex flex-col items-center">
+                            <div class="w-2.5 sm:w-3 h-12 sm:h-16 rounded-full bg-gradient-to-r from-gold-300 via-gold-500 to-gold-600 shadow-md border border-gold-200/80"></div>
+                        </div>
+                    </div>
+
+                    <!-- RIGHT HINGED FRENCH DOOR -->
+                    <div id="right-door" onclick="toggleInvitationDoors(true)" role="button" tabindex="0" aria-label="Open Right Invitation Door"
+                        onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();toggleInvitationDoors(true);}"
+                        class="door-panel-right cursor-pointer select-none absolute inset-y-0 right-0 w-1/2 z-20 bg-gradient-to-bl from-[#FBF8F3] via-[#F3ECE0] to-[#E6DCCB] border-l border-gold-400/70 shadow-lg flex flex-col justify-between p-3 sm:p-6">
+                        <!-- Hinge Pins on Right Edge -->
+                        <div aria-hidden="true" class="absolute right-1 top-10 w-2 h-6 rounded-full bg-gradient-to-b from-gold-300 to-gold-600 shadow-sm"></div>
+                        <div aria-hidden="true" class="absolute right-1 top-1/2 -translate-y-1/2 w-2 h-6 rounded-full bg-gradient-to-b from-gold-300 to-gold-600 shadow-sm"></div>
+                        <div aria-hidden="true" class="absolute right-1 bottom-10 w-2 h-6 rounded-full bg-gradient-to-b from-gold-300 to-gold-600 shadow-sm"></div>
+
+                        <!-- Upper Molded Door Panel -->
+                        <div class="flex-1 border border-gold-400/55 rounded-2xl p-3 sm:p-4 bg-white/30 flex flex-col items-center justify-center text-center">
+                            <div class="w-full h-full border border-sage-200/70 rounded-xl flex flex-col items-center justify-center px-2">
+                                <span class="font-serif italic text-xs sm:text-sm text-sage-700/80">Of Your</span>
+                                <span class="font-serif text-lg sm:text-2xl font-semibold tracking-[0.14em] text-charcoal mt-0.5">PRESENCE</span>
+                            </div>
+                        </div>
+
+                        <!-- Lower Molded Door Panel -->
+                        <div class="h-28 sm:h-36 mt-3 sm:mt-4 border border-gold-400/55 rounded-2xl p-2.5 bg-sage-50/40 flex items-center justify-center">
+                            <div class="w-full h-full border border-gold-300/60 rounded-xl flex items-center justify-center">
+                                <i data-lucide="heart" class="w-5 h-5 text-gold-500/80"></i>
+                            </div>
+                        </div>
+
+                        <!-- Left-Side Gold Door Handle on Right Leaf -->
+                        <div aria-hidden="true" class="absolute left-2.5 sm:left-3.5 top-1/2 -translate-y-1/2 flex flex-col items-center">
+                            <div class="w-2.5 sm:w-3 h-12 sm:h-16 rounded-full bg-gradient-to-r from-gold-300 via-gold-500 to-gold-600 shadow-md border border-gold-200/80"></div>
+                        </div>
+                    </div>
+
+                    <!-- Center Medallion Latch Button -->
+                    <button id="door-latch-btn" type="button" onclick="toggleInvitationDoors(true)" aria-label="Open Wedding Invitation Doors"
+                        class="door-latch-btn cursor-pointer absolute left-1/2 top-1/2 z-30 w-24 h-24 sm:w-28 sm:h-28 rounded-full bg-gradient-to-br from-ivory via-gold-100 to-gold-300/85 border-2 border-gold-500 flex flex-col items-center justify-center text-charcoal shadow-xl">
+                        <span id="door-latch-monogram" class="font-serif text-lg sm:text-xl font-bold tracking-widest text-sage-800">T&amp;S</span>
+                        <span class="text-[10px] uppercase tracking-[0.2em] font-semibold text-gold-600 mt-0.5">Open Door</span>
+                    </button>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- Subtle Touch Interaction Hint for 3D Flowers -->
+        <p class="mt-5 text-[11px] sm:text-xs text-sage-700/80 tracking-wide flex items-center gap-1.5 bg-white/60 backdrop-blur-sm px-3.5 py-1 rounded-full border border-sage-200/50">
+            <i data-lucide="hand" class="w-3.5 h-3.5 text-gold-600"></i>
+            <span>Touch or drag anywhere to sway the 3D blossoms</span>
+        </p>
+
+        <!-- Live Countdown Timer -->
+        <div class="mt-10 sm:mt-12 w-full max-w-2xl mx-auto text-center reveal-on-scroll">
+            <p class="uppercase tracking-[0.25em] text-xs text-sage-800 font-semibold mb-4">Counting Down To Forever</p>
+            <div class="grid grid-cols-4 gap-2.5 sm:gap-5">
+                <div class="bg-white/80 backdrop-blur-md border border-gold-300/50 rounded-2xl py-3.5 sm:py-5 px-2 shadow-sm">
+                    <span id="cd-days" class="block font-serif text-2xl sm:text-4xl font-bold text-sage-800">00</span>
+                    <span class="text-[10px] sm:text-xs uppercase tracking-widest text-muted mt-1 block">Days</span>
+                </div>
+                <div class="bg-white/80 backdrop-blur-md border border-gold-300/50 rounded-2xl py-3.5 sm:py-5 px-2 shadow-sm">
+                    <span id="cd-hours" class="block font-serif text-2xl sm:text-4xl font-bold text-sage-800">00</span>
+                    <span class="text-[10px] sm:text-xs uppercase tracking-widest text-muted mt-1 block">Hours</span>
+                </div>
+                <div class="bg-white/80 backdrop-blur-md border border-gold-300/50 rounded-2xl py-3.5 sm:py-5 px-2 shadow-sm">
+                    <span id="cd-minutes" class="block font-serif text-2xl sm:text-4xl font-bold text-sage-800">00</span>
+                    <span class="text-[10px] sm:text-xs uppercase tracking-widest text-muted mt-1 block">Minutes</span>
+                </div>
+                <div class="bg-white/80 backdrop-blur-md border border-gold-300/50 rounded-2xl py-3.5 sm:py-5 px-2 shadow-sm">
+                    <span id="cd-seconds" class="block font-serif text-2xl sm:text-4xl font-bold text-gold-600">00</span>
+                    <span class="text-[10px] sm:text-xs uppercase tracking-widest text-muted mt-1 block">Seconds</span>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 2. VIDEO FROM BRIDE & GROOM ("OUR STORY & MESSAGE")                   -->
+    <!-- ===================================================================== -->
+    <section id="our-story" class="relative z-10 py-20 sm:py-28 px-4 sm:px-6 bg-ivoryDark/65 backdrop-blur-sm border-y border-gold-300/30">
+        <div class="max-w-5xl mx-auto reveal-on-scroll">
+            <div class="text-center max-w-2xl mx-auto mb-12">
+                <span class="uppercase tracking-[0.25em] text-xs text-gold-600 font-semibold">A Note From Us</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-charcoal mt-2 mb-4">Our Story &amp; Message</h2>
+                <p id="display-story-intro" class="text-sm sm:text-base text-charcoal/80 leading-relaxed">
+                    From a rainy afternoon coffee shop encounter in 2025 to building a lifetime together—we recorded a short personal message to thank you for being part of our journey.
+                </p>
+            </div>
+
+            <!-- Sleek Custom Video Frame -->
+            <div class="bg-white/85 backdrop-blur-md p-3 sm:p-5 rounded-3xl shadow-xl border border-gold-300/50">
+                <div class="relative aspect-video w-full rounded-2xl overflow-hidden bg-charcoal group">
+                    
+                    <!-- Mode A: Interactive Animated Story Film Fallback (Default playable experience) -->
+                    <div id="story-slideshow-player" class="relative w-full h-full flex items-center justify-center overflow-hidden">
+                        <img id="slide-image"
+                             src="https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=80"
+                             onerror="this.src='https://placehold.co/1200x675/556B55/FAF8F5?text=Tengku+%26+Syamimi+Love+Story'"
+                             alt="Couple Story Scene"
+                             class="w-full h-full object-cover opacity-75 animate-ken-burns transition-opacity duration-700">
+                        
+                        <div class="absolute inset-0 bg-gradient-to-t from-black/80 via-black/30 to-black/20"></div>
+
+                        <!-- Subtitles / Captions Overlay -->
+                        <div class="absolute inset-x-4 sm:inset-x-12 bottom-16 sm:bottom-20 text-center z-10">
+                            <span id="slide-chapter" class="inline-block px-3 py-1 rounded-full bg-gold-500/80 text-white text-[10px] sm:text-xs uppercase tracking-widest mb-2">
+                                Chapter I • Where It Began
+                            </span>
+                            <p id="slide-caption" class="font-serif italic text-xl sm:text-3xl text-white drop-shadow-md max-w-2xl mx-auto">
+                                "We knew from our very first conversation that something extraordinary had started."
+                            </p>
+                        </div>
+
+                        <!-- Play / Pause Story Film Controls -->
+                        <div class="absolute bottom-4 inset-x-4 sm:inset-x-8 flex items-center justify-between text-white/90 text-xs z-20">
+                            <button onclick="toggleStoryPlayback()" class="flex items-center gap-2 px-3.5 py-1.5 rounded-full bg-white/20 hover:bg-white/30 backdrop-blur-md transition">
+                                <i id="story-play-icon" data-lucide="pause" class="w-4 h-4"></i>
+                                <span id="story-play-text">Playing Story Reel</span>
+                            </button>
+                            <div class="flex items-center gap-1.5">
+                                <button onclick="setStorySlide(0)" class="story-dot w-2.5 h-2.5 rounded-full bg-gold-400 transition-all"></button>
+                                <button onclick="setStorySlide(1)" class="story-dot w-2.5 h-2.5 rounded-full bg-white/40 transition-all"></button>
+                                <button onclick="setStorySlide(2)" class="story-dot w-2.5 h-2.5 rounded-full bg-white/40 transition-all"></button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Mode B: Embedded YouTube/Vimeo Iframe (Hidden until user loads a URL) -->
+                    <iframe id="external-video-iframe" class="hidden w-full h-full border-0" allow="autoplay; fullscreen; picture-in-picture" allowfullscreen></iframe>
+
+                    <!-- Mode C: Local Uploaded Video Player (Hidden until user uploads a file) -->
+                    <video id="local-video-player" class="hidden w-full h-full object-cover" controls playsinline></video>
+                </div>
+
+                <!-- Video Source Switcher / Uploader Bar -->
+                <div class="mt-4 pt-4 border-t border-ivoryDark flex flex-col sm:flex-row items-stretch sm:items-center justify-between gap-3">
+                    <div class="flex-1 flex flex-col sm:flex-row gap-2">
+                        <input id="video-url-input" type="url" placeholder="Paste YouTube or Vimeo link to preview your video..."
+                            class="flex-1 px-4 py-2 rounded-xl bg-ivory/90 border border-sage-200 text-xs sm:text-sm focus:outline-none focus:border-sage-500">
+                        <button onclick="loadExternalVideo()"
+                            class="px-4 py-2 rounded-xl bg-sage-700 text-white text-xs sm:text-sm font-medium hover:bg-sage-800 transition whitespace-nowrap">
+                            Load Video URL
+                        </button>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <label class="cursor-pointer flex items-center justify-center gap-1.5 px-4 py-2 rounded-xl border border-gold-400 bg-white/80 text-charcoal text-xs sm:text-sm font-medium hover:bg-gold-100/50 transition w-full sm:w-auto">
+                            <i data-lucide="upload" class="w-4 h-4 text-gold-600"></i>
+                            <span>Upload Video</span>
+                            <input type="file" accept="video/*" onchange="handleLocalVideoUpload(event)" class="hidden">
+                        </label>
+                        <button id="reset-video-btn" onclick="resetToStoryReel()" class="hidden px-3 py-2 rounded-xl text-xs text-muted hover:text-charcoal underline">
+                            Reset
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 3. TIMELINE PROGRAM                                                   -->
+    <!-- ===================================================================== -->
+    <section id="timeline" class="relative z-10 py-20 sm:py-28 px-4 sm:px-6 max-w-5xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-16 reveal-on-scroll bg-ivory/75 backdrop-blur-md rounded-3xl py-6 px-5 border border-gold-300/40 shadow-sm">
+            <span class="uppercase tracking-[0.25em] text-xs text-sage-700 font-semibold">Order of Events</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-charcoal mt-2 mb-3">Wedding Day Program</h2>
+            <p class="text-sm sm:text-base text-muted">Every moment curated to celebrate love, family, and timeless memories.</p>
+        </div>
+
+        <!-- Vertical Alternating Timeline -->
+        <div class="relative">
+            <!-- Center Vertical Line -->
+            <div class="absolute left-6 md:left-1/2 top-0 bottom-0 w-px bg-gradient-to-b from-gold-400 via-sage-500 to-gold-400 md:-translate-x-1/2"></div>
+
+            <div id="timeline-container" class="space-y-8 sm:space-y-10">
+                <!-- Timeline Item 1 -->
+                <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between reveal-on-scroll">
+                    <div class="md:w-5/12 pl-16 md:pl-0 md:pr-8 w-full">
+                        <div class="bg-white/85 backdrop-blur-md border border-gold-300/45 rounded-2xl p-5 shadow-sm md:text-right">
+                            <span class="inline-block px-3 py-1 rounded-full bg-sage-100 text-sage-800 text-xs font-semibold tracking-wider mb-2">03:30 PM</span>
+                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Guest Arrival &amp; Welcome Drinks</h3>
+                            <p class="text-sm text-muted mt-1 leading-relaxed">Enjoy botanical mocktails, acoustic strings, and light canapés in the courtyard garden.</p>
+                        </div>
+                    </div>
+                    <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-ivory border-2 border-gold-400 flex items-center justify-center shadow-md z-10 text-sage-700">
+                        <i data-lucide="wine" class="w-5 h-5"></i>
+                    </div>
+                    <div class="hidden md:block md:w-5/12"></div>
+                </div>
+
+                <!-- Timeline Item 2 -->
+                <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between reveal-on-scroll">
+                    <div class="hidden md:block md:w-5/12"></div>
+                    <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-ivory border-2 border-gold-400 flex items-center justify-center shadow-md z-10 text-gold-600">
+                        <i data-lucide="heart-handshake" class="w-5 h-5"></i>
+                    </div>
+                    <div class="md:w-5/12 pl-16 md:pl-8 w-full">
+                        <div class="bg-white/85 backdrop-blur-md border border-gold-300/45 rounded-2xl p-5 shadow-sm">
+                            <span class="inline-block px-3 py-1 rounded-full bg-gold-100 text-gold-600 text-xs font-semibold tracking-wider mb-2">04:15 PM</span>
+                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Solemnization &amp; Exchange of Vows</h3>
+                            <p class="text-sm text-muted mt-1 leading-relaxed">Join us under the glass conservatory roof as we exchange rings and promises for eternity.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 3 -->
+                <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between reveal-on-scroll">
+                    <div class="md:w-5/12 pl-16 md:pl-0 md:pr-8 w-full">
+                        <div class="bg-white/85 backdrop-blur-md border border-gold-300/45 rounded-2xl p-5 shadow-sm md:text-right">
+                            <span class="inline-block px-3 py-1 rounded-full bg-sage-100 text-sage-800 text-xs font-semibold tracking-wider mb-2">05:30 PM</span>
+                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Golden Hour Portraits</h3>
+                            <p class="text-sm text-muted mt-1 leading-relaxed">Group photographs with family and friends while the afternoon sun illuminates the terrace.</p>
+                        </div>
+                    </div>
+                    <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-ivory border-2 border-gold-400 flex items-center justify-center shadow-md z-10 text-sage-700">
+                        <i data-lucide="camera" class="w-5 h-5"></i>
+                    </div>
+                    <div class="hidden md:block md:w-5/12"></div>
+                </div>
+
+                <!-- Timeline Item 4 -->
+                <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between reveal-on-scroll">
+                    <div class="hidden md:block md:w-5/12"></div>
+                    <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-ivory border-2 border-gold-400 flex items-center justify-center shadow-md z-10 text-gold-600">
+                        <i data-lucide="utensils" class="w-5 h-5"></i>
+                    </div>
+                    <div class="md:w-5/12 pl-16 md:pl-8 w-full">
+                        <div class="bg-white/85 backdrop-blur-md border border-gold-300/45 rounded-2xl p-5 shadow-sm">
+                            <span class="inline-block px-3 py-1 rounded-full bg-gold-100 text-gold-600 text-xs font-semibold tracking-wider mb-2">07:00 PM</span>
+                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Grand Reception &amp; Dinner</h3>
+                            <p class="text-sm text-muted mt-1 leading-relaxed">A candlelit four-course dinner accompanied by heartfelt speeches and toasts.</p>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Timeline Item 5 -->
+                <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between reveal-on-scroll">
+                    <div class="md:w-5/12 pl-16 md:pl-0 md:pr-8 w-full">
+                        <div class="bg-white/85 backdrop-blur-md border border-gold-300/45 rounded-2xl p-5 shadow-sm md:text-right">
+                            <span class="inline-block px-3 py-1 rounded-full bg-sage-100 text-sage-800 text-xs font-semibold tracking-wider mb-2">08:45 PM</span>
+                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Cake Cutting &amp; First Dance</h3>
+                            <p class="text-sm text-muted mt-1 leading-relaxed">Cutting of our three-tier botanical cake followed by our first dance beneath fairy lights.</p>
+                        </div>
+                    </div>
+                    <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-ivory border-2 border-gold-400 flex items-center justify-center shadow-md z-10 text-sage-700">
+                        <i data-lucide="sparkles" class="w-5 h-5"></i>
+                    </div>
+                    <div class="hidden md:block md:w-5/12"></div>
+                </div>
+
+                <!-- Timeline Item 6 -->
+                <div class="relative flex flex-col md:flex-row items-start md:items-center justify-between reveal-on-scroll">
+                    <div class="hidden md:block md:w-5/12"></div>
+                    <div class="absolute left-6 md:left-1/2 -translate-x-1/2 w-11 h-11 rounded-full bg-ivory border-2 border-gold-400 flex items-center justify-center shadow-md z-10 text-gold-600">
+                        <i data-lucide="party-popper" class="w-5 h-5"></i>
+                    </div>
+                    <div class="md:w-5/12 pl-16 md:pl-8 w-full">
+                        <div class="bg-white/85 backdrop-blur-md border border-gold-300/45 rounded-2xl p-5 shadow-sm">
+                            <span class="inline-block px-3 py-1 rounded-full bg-gold-100 text-gold-600 text-xs font-semibold tracking-wider mb-2">10:30 PM</span>
+                            <h3 class="font-serif text-2xl font-semibold text-charcoal">Sparkler Send-Off</h3>
+                            <p class="text-sm text-muted mt-1 leading-relaxed">Line the garden walkway with golden sparklers as we bid farewell for the evening.</p>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 4. MAP & LOCATION                                                     -->
+    <!-- ===================================================================== -->
+    <section id="location" class="relative z-10 py-20 sm:py-28 px-4 sm:px-6 bg-sage-50/70 backdrop-blur-sm border-y border-sage-200/60">
+        <div class="max-w-6xl mx-auto reveal-on-scroll">
+            <div class="text-center max-w-2xl mx-auto mb-14">
+                <span class="uppercase tracking-[0.25em] text-xs text-sage-700 font-semibold">Getting There</span>
+                <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-charcoal mt-2 mb-3">Venue &amp; Directions</h2>
+                <p class="text-sm sm:text-base text-charcoal/80">Everything you need to arrive comfortably and on time.</p>
+            </div>
+
+            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-stretch">
+                <!-- Left Venue Details Card -->
+                <div class="lg:col-span-5 bg-white/85 backdrop-blur-md rounded-3xl p-7 sm:p-9 border border-gold-300/50 shadow-lg flex flex-col justify-between">
+                    <div>
+                        <div class="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-sage-100 text-sage-800 text-xs font-semibold mb-4">
+                            <i data-lucide="map-pin" class="w-3.5 h-3.5"></i>
+                            <span>Ceremony &amp; Reception</span>
+                        </div>
+
+                        <h3 id="display-venue-name" class="font-serif text-3xl font-semibold text-charcoal mb-2">
+                            The DrawBridge of Kuala Ganu
+                        </h3>
+                        <p id="display-venue-address" class="text-sm text-muted leading-relaxed mb-6">
+                            Atas Jambatan Angkat, Federal Territory of Kuala Ganu, Malaysia
+                        </p>
+
+                        <div class="space-y-4 border-t border-ivoryDark pt-5 text-sm">
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-gold-100 flex items-center justify-center shrink-0 text-gold-600 mt-0.5">
+                                    <i data-lucide="shirt" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-charcoal">Dress Code</p>
+                                    <p id="display-dress-code" class="text-muted text-xs sm:text-sm">Masquerade Formal / Elegant Evening Attire (Black, Gold, Burgundy, Emerald Green encouraged)</p>
+                                </div>
+                            </div>
+
+                            <div class="flex items-start gap-3">
+                                <div class="w-8 h-8 rounded-full bg-sage-100 flex items-center justify-center shrink-0 text-sage-700 mt-0.5">
+                                    <i data-lucide="car" class="w-4 h-4"></i>
+                                </div>
+                                <div>
+                                    <p class="font-semibold text-charcoal">Parking &amp; Arrival</p>
+                                    <p id="display-parking-info" class="text-muted text-xs sm:text-sm">Complimentary valet parking is available at the main gate. Mana" yang kosong dipersilakan PARKING!!!.</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Action Navigation Buttons -->
+                    <div class="mt-8 pt-6 border-t border-ivoryDark space-y-2.5">
+                        <div class="grid grid-cols-2 gap-2.5">
+                            <a id="google-maps-link" href="https://www.google.com/maps/search/?api=1&query=Drawbridge+Kuala+Terengganu" target="_blank" rel="noopener noreferrer"
+                                class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-sage-700 text-white text-xs sm:text-sm font-medium hover:bg-sage-800 transition shadow-sm">
+                                <i data-lucide="navigation" class="w-4 h-4"></i>
+                                <span>Google Maps</span>
+                            </a>
+                            <a id="waze-link" href="https://waze.com/ul?q=The+Glasshouse+at+Seputeh" target="_blank" rel="noopener noreferrer"
+                                class="flex items-center justify-center gap-2 px-4 py-3 rounded-2xl bg-sky-600 text-white text-xs sm:text-sm font-medium hover:bg-sky-700 transition shadow-sm">
+                                <i data-lucide="compass" class="w-4 h-4"></i>
+                                <span>Open Waze</span>
+                            </a>
+                        </div>
+                        <button onclick="downloadICS()"
+                            class="w-full flex items-center justify-center gap-2 px-4 py-3 rounded-2xl border border-gold-400 bg-ivory/90 text-charcoal text-xs sm:text-sm font-medium hover:bg-gold-100/60 transition">
+                            <i data-lucide="calendar-plus" class="w-4 h-4 text-gold-600"></i>
+                            <span>Add to Calendar (.ics)</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Right Interactive Map Preview -->
+                <div class="lg:col-span-7 bg-white/85 backdrop-blur-md rounded-3xl p-3 border border-gold-300/50 shadow-lg min-h-[340px] sm:min-h-[420px] flex flex-col">
+                    <iframe id="venue-map-iframe"
+                        class="w-full h-full flex-1 rounded-2xl border-0 min-h-[320px]"
+                        loading="lazy"
+                        referrerpolicy="no-referrer-when-downgrade"
+                        src="https://www.openstreetmap.org/export/embed.html?bbox=101.6750%2C3.1180%2C101.6920%2C3.1310&layer=mapnik&marker=3.1246%2C101.6835">
+                    </iframe>
+                    <div class="px-3 pt-2.5 pb-1 flex items-center justify-between text-xs text-muted">
+                        <span>Interactive Map Preview</span>
+                        <span id="map-coords-label">Kuala Lumpur, Malaysia</span>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- ===================================================================== -->
+    <!-- 5. RESERVE PLACE (RSVP) & LIVE GUEST WISHES WALL                      -->
+    <!-- ===================================================================== -->
+    <section id="rsvp" class="relative z-10 py-20 sm:py-28 px-4 sm:px-6 max-w-6xl mx-auto">
+        <div class="text-center max-w-2xl mx-auto mb-14 reveal-on-scroll bg-ivory/75 backdrop-blur-md rounded-3xl py-6 px-5 border border-gold-300/40 shadow-sm">
+            <span class="uppercase tracking-[0.25em] text-xs text-gold-600 font-semibold">Kindly Respond</span>
+            <h2 class="font-serif text-3xl sm:text-5xl font-semibold text-charcoal mt-2 mb-3">Reserve Your Place</h2>
+            <p class="text-sm sm:text-base text-muted">Please confirm your attendance by December 6, 2026 so we can prepare a seat for you.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-12 gap-10 items-start">
+            <!-- Left: RSVP Form & Summary Card -->
+            <div class="lg:col-span-6 bg-white/85 backdrop-blur-md rounded-3xl p-6 sm:p-9 border border-gold-300/60 shadow-xl reveal-on-scroll">
+                <form id="rsvp-form" onsubmit="handleRSVPSubmit(event)" class="space-y-5">
+                    <div>
+                        <label for="guest-name" class="block text-xs uppercase tracking-wider font-semibold text-charcoal mb-1.5">Full Name *</label>
+                        <input type="text" id="guest-name" required placeholder="e.g., Eris Hazel & Family"
+                            class="w-full px-4 py-3 rounded-xl bg-ivory/90 border border-sage-200 text-sm focus:outline-none focus:border-sage-600 transition">
+                    </div>
+
+                    <!-- Attendance Radio Cards -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider font-semibold text-charcoal mb-2">Will You Be Attending? *</label>
+                        <div class="grid grid-cols-2 gap-3">
+                            <label class="cursor-pointer">
+                                <input type="radio" name="attendance" value="accept" checked onchange="togglePaxField()" class="peer sr-only">
+                                <div class="p-3.5 rounded-2xl border border-sage-200 bg-ivory/90 peer-checked:bg-sage-700 peer-checked:text-white peer-checked:border-sage-700 text-center transition-all">
+                                    <span class="block text-sm font-semibold">Joyfully Accepts</span>
+                                    <span class="block text-[11px] opacity-80 mt-0.5">Wouldn't miss it!</span>
+                                </div>
+                            </label>
+                            <label class="cursor-pointer">
+                                <input type="radio" name="attendance" value="decline" onchange="togglePaxField()" class="peer sr-only">
+                                <div class="p-3.5 rounded-2xl border border-sage-200 bg-ivory/90 peer-checked:bg-charcoal peer-checked:text-white peer-checked:border-charcoal text-center transition-all">
+                                    <span class="block text-sm font-semibold">Regretfully Declines</span>
+                                    <span class="block text-[11px] opacity-80 mt-0.5">Sending warm wishes</span>
+                                </div>
+                            </label>
+                        </div>
+                    </div>
+
+                    <!-- Number of Guests & Meal Preference -->
+                    <div id="attending-details-group" class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+                        <div>
+                            <label for="guest-pax" class="block text-xs uppercase tracking-wider font-semibold text-charcoal mb-1.5">Number of Guests (Pax)</label>
+                            <select id="guest-pax" class="w-full px-4 py-3 rounded-xl bg-ivory/90 border border-sage-200 text-sm focus:outline-none focus:border-sage-600">
+                                <option value="1">1 Guest (Just Me)</option>
+                                <option value="2" selected>2 Guests</option>
+                                <option value="3">3 Guests</option>
+                                <option value="4">4 Guests</option>
+                                <option value="5">5 Guests (Family)</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="guest-meal" class="block text-xs uppercase tracking-wider font-semibold text-charcoal mb-1.5">Dietary / Meal Note</label>
+                            <select id="guest-meal" class="w-full px-4 py-3 rounded-xl bg-ivory/90 border border-sage-200 text-sm focus:outline-none focus:border-sage-600">
+                                <option value="Standard / Halal">Standard / Halal Menu</option>
+                                <option value="Vegetarian">Vegetarian</option>
+                                <option value="Vegan">Vegan</option>
+                                <option value="Gluten-Free">Gluten-Free</option>
+                                <option value="Seafood Allergy">Nut / Seafood Allergy</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Wishes & Prayers -->
+                    <div>
+                        <label for="guest-wish" class="block text-xs uppercase tracking-wider font-semibold text-charcoal mb-1.5">Wishes &amp; Prayers for the Couple</label>
+                        <textarea id="guest-wish" rows="3" placeholder="Write a heartfelt note, blessing, or song request..."
+                            class="w-full px-4 py-3 rounded-xl bg-ivory/90 border border-sage-200 text-sm focus:outline-none focus:border-sage-600 transition"></textarea>
+                    </div>
+
+                    <button type="submit"
+                        class="w-full py-3.5 rounded-2xl bg-gradient-to-r from-sage-700 to-sage-800 text-white font-medium text-sm tracking-wide hover:opacity-95 transition shadow-md flex items-center justify-center gap-2">
+                        <i data-lucide="send" class="w-4 h-4"></i>
+                        <span>Confirm RSVP &amp; Send Wishes</span>
+                    </button>
+                </form>
+
+                <!-- Confirmation Card (Shown after submission) -->
+                <div id="rsvp-confirmation-card" class="hidden mt-6 p-5 rounded-2xl bg-sage-50/95 border border-sage-200 text-center">
+                    <div class="w-11 h-11 rounded-full bg-sage-700 text-white flex items-center justify-center mx-auto mb-3">
+                        <i data-lucide="check" class="w-6 h-6"></i>
+                    </div>
+                    <h4 class="font-serif text-2xl font-semibold text-charcoal">Thank You, <span id="conf-name">Guest</span>!</h4>
+                    <p id="conf-summary" class="text-xs sm:text-sm text-muted mt-1 mb-4">Your RSVP has been recorded.</p>
+                    <button onclick="resetRSVPForm()" class="text-xs font-semibold text-sage-700 underline hover:text-sage-900">
+                        Submit Another Response
+                    </button>
+                </div>
+            </div>
+
+            <!-- Right: Live Guest Wishes Wall & Guest List Export -->
+            <div class="lg:col-span-6 space-y-5 reveal-on-scroll">
+                <div class="flex flex-wrap items-center justify-between gap-2 bg-white/85 backdrop-blur-md px-5 py-4 rounded-2xl border border-gold-300/50 shadow-sm">
+                    <div>
+                        <h3 class="font-serif text-2xl font-semibold text-charcoal">Guest Wishes Wall</h3>
+                        <p class="text-xs text-muted"><span id="total-rsvp-count" class="font-semibold text-sage-700">3</span> responses • <span id="total-pax-count" class="font-semibold text-gold-600">6</span> confirmed seats</p>
+                    </div>
+                    <div class="flex items-center gap-2">
+                        <button onclick="openGuestListModal()" class="px-3.5 py-2 rounded-xl bg-ivory/90 border border-sage-200 text-xs font-medium text-charcoal hover:bg-sage-50 transition flex items-center gap-1.5">
+                            <i data-lucide="users" class="w-3.5 h-3.5 text-sage-700"></i>
+                            <span>Guest List</span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Scrollable Wishes Feed -->
+                <div id="wishes-wall" class="space-y-4 max-h-[500px] overflow-y-auto pr-1">
+                    <!-- Populated via JavaScript -->
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Footer -->
+    <footer class="relative z-10 bg-sage-800/95 backdrop-blur-md text-ivory/90 py-14 px-4 text-center pb-24 md:pb-14">
+        <p class="font-serif text-3xl sm:text-4xl font-semibold tracking-wide text-gold-300 mb-2" id="footer-names">Tengku &amp; Syamimi</p>
+        <p class="text-xs uppercase tracking-[0.25em] text-ivory/70 mb-6" id="footer-date">June 19, 2027 • Kuala Lumpur</p>
+        <p class="text-xs text-ivory/50 max-w-md mx-auto">
+            Crafted with love for our cherished family and friends. We cannot wait to celebrate with you.
+        </p>
+    </footer>
+
+    <!-- ===================================================================== -->
+    <!-- PASSWORD MODAL FOR CUSTOMIZE ACCESS                                   -->
+    <!-- ===================================================================== -->
+    <div id="password-modal" class="hidden fixed inset-0 z-50 bg-black/55 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-sm w-full p-6 sm:p-7 border border-gold-300 shadow-2xl">
+            <div class="flex items-center justify-between pb-3 border-b border-ivoryDark">
+                <div class="flex items-center gap-2">
+                    <div class="w-8 h-8 rounded-full bg-gold-100 flex items-center justify-center text-gold-600">
+                        <i data-lucide="lock" class="w-4 h-4"></i>
+                    </div>
+                    <h3 class="font-serif text-xl font-semibold text-charcoal">Admin Access</h3>
+                </div>
+                <button onclick="closePasswordModal()" class="p-1.5 rounded-full hover:bg-ivory text-muted hover:text-charcoal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="verifyCustomizePassword(event)" class="mt-4 space-y-4">
+                <p class="text-xs text-muted leading-relaxed">
+                    Please enter the passcode to unlock invitation &amp; music customization.
+                </p>
+                <div>
+                    <input type="password" id="customize-password-input" required placeholder="Your birthday...(8numbers)"
+                        class="w-full px-4 py-3 rounded-xl bg-ivory border border-sage-200 text-sm tracking-widest focus:outline-none focus:border-sage-600">
+                    <p id="password-error-msg" class="hidden text-xs text-red-600 mt-1.5 font-medium">
+                        Incorrect password. Please try again.
+                    </p>
+                </div>
+                <div class="flex justify-end gap-2 pt-1">
+                    <button type="button" onclick="closePasswordModal()" class="px-4 py-2.5 rounded-xl border border-sage-200 text-xs font-medium">
+                        Cancel
+                    </button>
+                    <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-700 text-white text-xs font-medium hover:bg-sage-800">
+                        Unlock
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 1: CUSTOMIZE COUPLE, EVENT & MUSIC DETAILS                      -->
+    <!-- ===================================================================== -->
+    <div id="customize-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-lg w-full max-h-[90vh] overflow-y-auto p-6 sm:p-8 border border-gold-300 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-ivoryDark">
+                <div>
+                    <h3 class="font-serif text-2xl font-semibold text-charcoal">Personalize Invitation</h3>
+                    <p class="text-xs text-muted">Changes update immediately and save in your browser.</p>
+                </div>
+                <button onclick="closeCustomizeModal()" class="p-2 rounded-full hover:bg-ivory text-muted hover:text-charcoal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form onsubmit="saveCustomDetails(event)" class="space-y-4 mt-5 text-sm">
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-charcoal mb-1">Partner 1 Name</label>
+                        <input type="text" id="edit-groom" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sage-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-charcoal mb-1">Partner 2 Name</label>
+                        <input type="text" id="edit-bride" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sage-200">
+                    </div>
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label class="block text-xs font-semibold text-charcoal mb-1">Wedding Date &amp; Time</label>
+                        <input type="datetime-local" id="edit-datetime" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sage-200">
+                    </div>
+                    <div>
+                        <label class="block text-xs font-semibold text-charcoal mb-1">Venue Name</label>
+                        <input type="text" id="edit-venue" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sage-200">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-charcoal mb-1">Full Venue Address</label>
+                    <input type="text" id="edit-address" required class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sage-200">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-charcoal mb-1">Romantic Quote</label>
+                    <input type="text" id="edit-quote" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sage-200">
+                </div>
+
+                <div>
+                    <label class="block text-xs font-semibold text-charcoal mb-1">Dress Code Note</label>
+                    <input type="text" id="edit-dress" class="w-full px-3.5 py-2.5 rounded-xl bg-ivory border border-sage-200">
+                </div>
+
+                <!-- Custom Background Music Section -->
+                <div class="p-3.5 rounded-2xl bg-sage-50/80 border border-sage-200 space-y-2.5">
+                    <label class="block text-xs font-semibold text-sage-800">Default Background Music (MP3 URL or Local File)</label>
+                    <input type="text" id="edit-music-url" placeholder="e.g., music/wedding-song.mp3 or https://..."
+                        class="w-full px-3.5 py-2 rounded-xl bg-white border border-sage-200 text-xs">
+                    <div class="flex items-center justify-between gap-2">
+                        <label class="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white border border-gold-400 text-xs font-medium text-charcoal hover:bg-gold-100/60 transition">
+                            <i data-lucide="music" class="w-3.5 h-3.5 text-gold-600"></i>
+                            <span>Choose Audio File (.mp3 / .wav)</span>
+                            <input type="file" accept="audio/*" onchange="handleCustomAudioUpload(event)" class="hidden">
+                        </label>
+                        <span id="uploaded-audio-name" class="text-[11px] text-muted truncate max-w-[160px]"></span>
+                    </div>
+                </div>
+
+                <div class="flex items-center justify-between pt-4 border-t border-ivoryDark gap-3">
+                    <button type="button" onclick="resetCustomDetails()" class="text-xs text-muted hover:text-charcoal underline">
+                        Restore Defaults
+                    </button>
+                    <div class="flex gap-2">
+                        <button type="button" onclick="closeCustomizeModal()" class="px-4 py-2.5 rounded-xl border border-sage-200 text-xs font-medium">Cancel</button>
+                        <button type="submit" class="px-5 py-2.5 rounded-xl bg-sage-700 text-white text-xs font-medium hover:bg-sage-800">Save Changes</button>
+                    </div>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- MODAL 2: GUEST LIST SUMMARY & CSV EXPORT                              -->
+    <!-- ===================================================================== -->
+    <div id="guestlist-modal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-sm flex items-center justify-center p-4">
+        <div class="bg-white rounded-3xl max-w-2xl w-full max-h-[85vh] flex flex-col p-6 sm:p-8 border border-gold-300 shadow-2xl">
+            <div class="flex items-center justify-between pb-4 border-b border-ivoryDark">
+                <div>
+                    <h3 class="font-serif text-2xl font-semibold text-charcoal">RSVP Guest Summary</h3>
+                    <p class="text-xs text-muted">Stored locally in your browser. Export as CSV anytime.</p>
+                </div>
+                <button onclick="closeGuestListModal()" class="p-2 rounded-full hover:bg-ivory text-muted hover:text-charcoal">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <div class="overflow-y-auto my-4 flex-1">
+                <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                    <thead>
+                        <tr class="border-b border-sage-200 text-sage-800 font-semibold">
+                            <th class="py-2.5 px-2">Guest Name</th>
+                            <th class="py-2.5 px-2">Status</th>
+                            <th class="py-2.5 px-2">Pax</th>
+                            <th class="py-2.5 px-2">Meal</th>
+                        </tr>
+                    </thead>
+                    <tbody id="guest-table-body" class="divide-y divide-ivoryDark">
+                        <!-- Populated via JS -->
+                    </tbody>
+                </table>
+            </div>
+
+            <div class="pt-4 border-t border-ivoryDark flex items-center justify-between">
+                <button onclick="exportGuestsCSV()" class="px-4 py-2.5 rounded-xl bg-sage-700 text-white text-xs font-medium hover:bg-sage-800 flex items-center gap-1.5">
+                    <i data-lucide="download" class="w-4 h-4"></i>
+                    <span>Download CSV</span>
+                </button>
+                <button onclick="closeGuestListModal()" class="px-4 py-2.5 rounded-xl border border-sage-200 text-xs font-medium">Close</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Custom Toast Notification -->
+    <div id="toast-banner" class="fixed top-20 right-4 z-50 transform translate-x-full opacity-0 transition-all duration-300 bg-sage-800 text-white px-4 py-3 rounded-2xl shadow-xl border border-gold-400/40 text-xs sm:text-sm flex items-center gap-2.5">
+        <i data-lucide="sparkles" class="w-4 h-4 text-gold-400 shrink-0"></i>
+        <span id="toast-message">Notification</span>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- JAVASCRIPT APPLICATION LOGIC & 3D BOTANICAL THREE.JS SCENE            -->
+    <!-- ===================================================================== -->
+    <script>
+        // Initialize Lucide Icons
+        lucide.createIcons();
+
+        // ---------------------------------------------------------------------
+        // CUSTOMIZE PASSWORD CONFIGURATION
+        // ---------------------------------------------------------------------
+        const CUSTOMIZE_PASSWORD = "19072001";
+        let isCustomizeUnlocked = false;
+
+        // ---------------------------------------------------------------------
+        // 1. INTERACTIVE 3D FLORAL BACKGROUND (THREE.JS)
+        // ---------------------------------------------------------------------
+        function initFloral3DBackground() {
+            const canvas = document.getElementById('floral-3d-canvas');
+            if (!canvas || typeof THREE === 'undefined') return;
+
+            const scene = new THREE.Scene();
+            scene.fog = new THREE.FogExp2(0xFAF8F5, 0.022);
+
+            const camera = new THREE.PerspectiveCamera(48, window.innerWidth / window.innerHeight, 0.1, 100);
+            camera.position.set(0, 0, 18);
+
+            const renderer = new THREE.WebGLRenderer({
+                canvas: canvas,
+                alpha: true,
+                antialias: true,
+                powerPreference: 'high-performance'
+            });
+            renderer.setSize(window.innerWidth, window.innerHeight);
+            renderer.setPixelRatio(Math.min(window.devicePixelRatio || 1, 2));
+
+            // Warm romantic studio lighting
+            const ambientLight = new THREE.AmbientLight(0xFFFDF9, 0.9);
+            scene.add(ambientLight);
+
+            const dirLight1 = new THREE.DirectionalLight(0xFFF4E0, 0.95);
+            dirLight1.position.set(8, 12, 14);
+            scene.add(dirLight1);
+
+            const dirLight2 = new THREE.DirectionalLight(0xDCE6DC, 0.65);
+            dirLight2.position.set(-10, -6, 10);
+            scene.add(dirLight2);
+
+            const pointLight = new THREE.PointLight(0xE8C88B, 0.8, 35);
+            pointLight.position.set(0, 4, 12);
+            scene.add(pointLight);
+
+            // Root container for global touch/drag rotation & parallax
+            const gardenGroup = new THREE.Group();
+            scene.add(gardenGroup);
+
+            function createPetalGeometry(length, width, curl) {
+                const shape = new THREE.Shape();
+                shape.moveTo(0, 0);
+                shape.bezierCurveTo(width * 0.65, length * 0.25, width * 0.85, length * 0.72, 0, length);
+                shape.bezierCurveTo(-width * 0.85, length * 0.72, -width * 0.65, length * 0.25, 0, 0);
+
+                const geom = new THREE.ShapeGeometry(shape, 14);
+                const pos = geom.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const x = pos.getX(i);
+                    const y = pos.getY(i);
+                    const normY = y / length;
+                    const normX = x / (width * 0.85 || 1);
+                    const cupZ = (1 - normX * normX) * 0.18 * Math.sin(normY * Math.PI);
+                    const tipZ = -curl * Math.pow(normY, 2.2);
+                    pos.setZ(i, cupZ + tipZ);
+                }
+                geom.computeVertexNormals();
+                return geom;
+            }
+
+            function createLeafGeometry(length, width) {
+                const shape = new THREE.Shape();
+                shape.moveTo(0, 0);
+                shape.quadraticCurveTo(width, length * 0.45, 0, length);
+                shape.quadraticCurveTo(-width, length * 0.45, 0, 0);
+                const geom = new THREE.ShapeGeometry(shape, 8);
+                const pos = geom.attributes.position;
+                for (let i = 0; i < pos.count; i++) {
+                    const y = pos.getY(i);
+                    const normY = y / length;
+                    pos.setZ(i, -0.25 * normY * normY);
+                }
+                geom.computeVertexNormals();
+                return geom;
+            }
+
+            const petalMaterials = [
+                new THREE.MeshStandardMaterial({ color: 0xFFFDF9, roughness: 0.48, metalness: 0.04, side: THREE.DoubleSide }),
+                new THREE.MeshStandardMaterial({ color: 0xF7E7DF, roughness: 0.50, metalness: 0.04, side: THREE.DoubleSide }),
+                new THREE.MeshStandardMaterial({ color: 0xF5EBDD, roughness: 0.46, metalness: 0.05, side: THREE.DoubleSide }),
+                new THREE.MeshStandardMaterial({ color: 0xF2D8D5, roughness: 0.52, metalness: 0.03, side: THREE.DoubleSide })
+            ];
+
+            const stamenGoldMat = new THREE.MeshStandardMaterial({
+                color: 0xD4B375,
+                roughness: 0.35,
+                metalness: 0.45
+            });
+
+            const sageLeafMat = new THREE.MeshStandardMaterial({
+                color: 0x8CA38C,
+                roughness: 0.62,
+                metalness: 0.05,
+                side: THREE.DoubleSide
+            });
+
+            const innerPetalGeom = createPetalGeometry(1.15, 0.72, 0.25);
+            const midPetalGeom = createPetalGeometry(1.55, 0.98, 0.38);
+            const outerPetalGeom = createPetalGeometry(1.95, 1.25, 0.52);
+            const leafGeom = createLeafGeometry(1.8, 0.65);
+            const driftingPetalGeom = createPetalGeometry(0.55, 0.36, 0.16);
+
+            function create3DFlower(scale, materialIndex) {
+                const flowerRoot = new THREE.Group();
+                const mat = petalMaterials[materialIndex % petalMaterials.length];
+                const petalPivots = [];
+
+                const coreGeo = new THREE.SphereGeometry(0.28, 16, 16);
+                coreGeo.scale(1, 1, 0.65);
+                const coreMesh = new THREE.Mesh(coreGeo, stamenGoldMat);
+                coreMesh.position.z = 0.14;
+                flowerRoot.add(coreMesh);
+
+                for (let s = 0; s < 10; s++) {
+                    const angle = (s / 10) * Math.PI * 2;
+                    const dot = new THREE.Mesh(new THREE.SphereGeometry(0.055, 8, 8), stamenGoldMat);
+                    dot.position.set(Math.cos(angle) * 0.36, Math.sin(angle) * 0.36, 0.18);
+                    flowerRoot.add(dot);
+                }
+
+                const layers = [
+                    { count: 5, geom: innerPetalGeom, tilt: 0.52, zOffset: 0.10, rotOffset: 0 },
+                    { count: 6, geom: midPetalGeom, tilt: 0.88, zOffset: 0.04, rotOffset: 0.4 },
+                    { count: 7, geom: outerPetalGeom, tilt: 1.18, zOffset: -0.02, rotOffset: 0.8 }
+                ];
+
+                layers.forEach((layer) => {
+                    for (let i = 0; i < layer.count; i++) {
+                        const angle = (i / layer.count) * Math.PI * 2 + layer.rotOffset;
+                        const pivot = new THREE.Group();
+                        pivot.rotation.z = angle;
+                        pivot.position.z = layer.zOffset;
+
+                        const petalMesh = new THREE.Mesh(layer.geom, mat);
+                        petalMesh.rotation.x = layer.tilt;
+                        pivot.add(petalMesh);
+                        flowerRoot.add(pivot);
+
+                        petalPivots.push({
+                            mesh: petalMesh,
+                            baseTilt: layer.tilt
+                        });
+                    }
+                });
+
+                for (let l = 0; l < 3; l++) {
+                    const lAngle = (l / 3) * Math.PI * 2 + 0.3;
+                    const leafPivot = new THREE.Group();
+                    leafPivot.rotation.z = lAngle;
+                    leafPivot.position.z = -0.12;
+                    const leafMesh = new THREE.Mesh(leafGeom, sageLeafMat);
+                    leafMesh.rotation.x = 1.38;
+                    leafPivot.add(leafMesh);
+                    flowerRoot.add(leafPivot);
+                }
+
+                flowerRoot.scale.setScalar(scale);
+                flowerRoot.userData.petalPivots = petalPivots;
+                return flowerRoot;
+            }
+
+            const flowerConfigs = [
+                { x: -6.8, y: 4.6, z: -1.5, scale: 1.15, mat: 0, rx: 0.25, ry: 0.35 },
+                { x: 7.1, y: 4.2, z: -2.0, scale: 1.25, mat: 1, rx: 0.20, ry: -0.40 },
+                { x: -7.5, y: -3.8, z: -1.0, scale: 1.30, mat: 2, rx: -0.22, ry: 0.38 },
+                { x: 6.9, y: -4.4, z: -1.8, scale: 1.10, mat: 3, rx: -0.25, ry: -0.32 },
+                { x: -4.2, y: 6.2, z: -4.5, scale: 0.85, mat: 1, rx: 0.35, ry: 0.20 },
+                { x: 4.6, y: 5.9, z: -4.8, scale: 0.90, mat: 2, rx: 0.30, ry: -0.25 },
+                { x: -8.6, y: 0.4, z: -3.2, scale: 0.95, mat: 3, rx: 0.05, ry: 0.45 },
+                { x: 8.5, y: -0.3, z: -3.5, scale: 1.00, mat: 0, rx: -0.05, ry: -0.45 },
+                { x: 0.0, y: -6.2, z: -4.2, scale: 0.92, mat: 1, rx: -0.38, ry: 0.05 }
+            ];
+
+            const flowers = flowerConfigs.map((cfg, idx) => {
+                const f = create3DFlower(cfg.scale, cfg.mat);
+                f.position.set(cfg.x, cfg.y, cfg.z);
+                f.rotation.set(cfg.rx, cfg.ry, idx * 0.7);
+                f.userData.basePos = new THREE.Vector3(cfg.x, cfg.y, cfg.z);
+                f.userData.baseRot = new THREE.Euler(cfg.rx, cfg.ry, idx * 0.7);
+                f.userData.phase = idx * 1.15;
+                f.userData.bloomImpulse = 0;
+                gardenGroup.add(f);
+                return f;
+            });
+
+            const driftingPetals = [];
+            const petalCount = 34;
+            for (let i = 0; i < petalCount; i++) {
+                const mat = petalMaterials[i % petalMaterials.length];
+                const pMesh = new THREE.Mesh(driftingPetalGeom, mat);
+                pMesh.position.set(
+                    (Math.random() - 0.5) * 22,
+                    (Math.random() - 0.5) * 16,
+                    (Math.random() - 0.5) * 8 - 1
+                );
+                pMesh.rotation.set(Math.random() * Math.PI, Math.random() * Math.PI, Math.random() * Math.PI);
+                pMesh.userData = {
+                    fallSpeed: 0.008 + Math.random() * 0.012,
+                    swaySpeed: 0.6 + Math.random() * 0.9,
+                    rotSpeedX: (Math.random() - 0.5) * 0.02,
+                    rotSpeedY: (Math.random() - 0.5) * 0.025,
+                    phase: Math.random() * Math.PI * 2,
+                    vx: 0,
+                    vy: 0
+                };
+                gardenGroup.add(pMesh);
+                driftingPetals.push(pMesh);
+            }
+
+            let targetRotX = 0;
+            let targetRotY = 0;
+            let currentRotX = 0;
+            let currentRotY = 0;
+            let pointerNDC = new THREE.Vector2(0, 0);
+            let isTouching = false;
+            let lastTouchX = 0;
+            let lastTouchY = 0;
+            let dragOffsetX = 0;
+            let dragOffsetY = 0;
+
+            function triggerBloomPulse(clientX, clientY) {
+                const nx = (clientX / window.innerWidth) * 2 - 1;
+                const ny = -(clientY / window.innerHeight) * 2 + 1;
+                pointerNDC.set(nx, ny);
+
+                flowers.forEach((f) => {
+                    const screenApproxX = f.position.x / 9;
+                    const screenApproxY = f.position.y / 6;
+                    const dist = Math.hypot(nx - screenApproxX, ny - screenApproxY);
+                    f.userData.bloomImpulse = Math.max(f.userData.bloomImpulse, Math.max(0.25, 1.2 - dist * 0.55));
+                });
+
+                driftingPetals.forEach((p) => {
+                    const px = p.position.x / 10;
+                    const py = p.position.y / 7;
+                    const dx = px - nx;
+                    const dy = py - ny;
+                    const dist = Math.hypot(dx, dy) + 0.25;
+                    if (dist < 1.3) {
+                        p.userData.vx += (dx / dist) * 0.06;
+                        p.userData.vy += (dy / dist) * 0.06 + 0.03;
+                    }
+                });
+            }
+
+            window.addEventListener('mousemove', (e) => {
+                const nx = (e.clientX / window.innerWidth) * 2 - 1;
+                const ny = -(e.clientY / window.innerHeight) * 2 + 1;
+                pointerNDC.set(nx, ny);
+                targetRotY = nx * 0.28 + dragOffsetX;
+                targetRotX = -ny * 0.22 + dragOffsetY;
+            }, { passive: true });
+
+            window.addEventListener('touchstart', (e) => {
+                if (e.touches.length > 0) {
+                    isTouching = true;
+                    lastTouchX = e.touches[0].clientX;
+                    lastTouchY = e.touches[0].clientY;
+                    triggerBloomPulse(lastTouchX, lastTouchY);
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (e.touches.length > 0) {
+                    const tx = e.touches[0].clientX;
+                    const ty = e.touches[0].clientY;
+                    const deltaX = (tx - lastTouchX) / window.innerWidth;
+                    const deltaY = (ty - lastTouchY) / window.innerHeight;
+
+                    dragOffsetX = Math.max(-0.55, Math.min(0.55, dragOffsetX + deltaX * 1.4));
+                    dragOffsetY = Math.max(-0.45, Math.min(0.45, dragOffsetY + deltaY * 1.2));
+
+                    const nx = (tx / window.innerWidth) * 2 - 1;
+                    const ny = -(ty / window.innerHeight) * 2 + 1;
+                    pointerNDC.set(nx, ny);
+
+                    targetRotY = dragOffsetX + nx * 0.18;
+                    targetRotX = dragOffsetY - ny * 0.15;
+
+                    lastTouchX = tx;
+                    lastTouchY = ty;
+                }
+            }, { passive: true });
+
+            window.addEventListener('touchend', () => {
+                isTouching = false;
+            }, { passive: true });
+
+            window.addEventListener('click', (e) => {
+                triggerBloomPulse(e.clientX, e.clientY);
+            }, { passive: true });
+
+            function handleResize() {
+                const w = window.innerWidth;
+                const h = window.innerHeight;
+                camera.aspect = w / h;
+                camera.position.z = w < 640 ? 22 : 18;
+                camera.updateProjectionMatrix();
+                renderer.setSize(w, h);
+            }
+            window.addEventListener('resize', handleResize);
+            handleResize();
+
+            const clock = new THREE.Clock();
+            function animateFloralScene() {
+                requestAnimationFrame(animateFloralScene);
+                const elapsed = clock.getElapsedTime();
+
+                if (!isTouching) {
+                    dragOffsetX *= 0.985;
+                    dragOffsetY *= 0.985;
+                }
+
+                currentRotX += (targetRotX - currentRotX) * 0.06;
+                currentRotY += (targetRotY - currentRotY) * 0.06;
+                gardenGroup.rotation.x = currentRotX;
+                gardenGroup.rotation.y = currentRotY;
+
+                flowers.forEach((f) => {
+                    const phase = f.userData.phase;
+                    f.position.y = f.userData.basePos.y + Math.sin(elapsed * 0.9 + phase) * 0.22;
+                    f.position.x = f.userData.basePos.x + Math.cos(elapsed * 0.7 + phase) * 0.14;
+
+                    f.rotation.x = f.userData.baseRot.x + Math.sin(elapsed * 0.8 + phase) * 0.06 - pointerNDC.y * 0.12;
+                    f.rotation.y = f.userData.baseRot.y + Math.cos(elapsed * 0.75 + phase) * 0.06 + pointerNDC.x * 0.14;
+                    f.rotation.z = f.userData.baseRot.z + Math.sin(elapsed * 0.4 + phase) * 0.05;
+
+                    if (f.userData.bloomImpulse > 0.001) {
+                        f.userData.bloomImpulse *= 0.94;
+                    }
+                    const bloomAmount = f.userData.bloomImpulse * 0.32 + Math.sin(elapsed * 1.1 + phase) * 0.03;
+                    f.userData.petalPivots.forEach((p) => {
+                        p.mesh.rotation.x = p.baseTilt + bloomAmount;
+                    });
+                });
+
+                driftingPetals.forEach((p) => {
+                    const d = p.userData;
+                    p.position.y -= d.fallSpeed;
+                    p.position.x += Math.sin(elapsed * d.swaySpeed + d.phase) * 0.012 + d.vx;
+                    p.position.y += d.vy;
+
+                    d.vx *= 0.94;
+                    d.vy *= 0.94;
+
+                    p.rotation.x += d.rotSpeedX;
+                    p.rotation.y += d.rotSpeedY;
+
+                    if (p.position.y < -9) {
+                        p.position.y = 9;
+                        p.position.x = (Math.random() - 0.5) * 22;
+                    }
+                });
+
+                renderer.render(scene, camera);
+            }
+
+            animateFloralScene();
+        }
+
+        // ---------------------------------------------------------------------
+        // 2. DEFAULT & CUSTOMIZABLE WEDDING STATE (INCLUDING DEFAULT MUSIC)
+        // ---------------------------------------------------------------------
+        const DEFAULT_DETAILS = {
+            groom: "Tengku",
+            bride: "Syamimi",
+            datetime: "2026-12-06T15:00",
+            venue: "The Jambatan Angkat at Ganu Kita",
+            address: "The Draw Bridge of Kuala Ganu, 22120 Kuala Terengganu, Malaysia",
+            quote: "\"Two souls with but a single thought, two hearts that beat as one.\"",
+            dressCode: "Masquerade Formal / Elegant Evening Attire (Black, Gold, Burgundy, Emerald Green encouraged)",
+            musicUrl: "stopwedding.mpeg" // <-- Replace with your default MP3 file path or URL
+        };
+
+        let weddingDetails = JSON.parse(localStorage.getItem('wedding_details_v1')) || { ...DEFAULT_DETAILS };
+
+        function applyWeddingDetails() {
+            const g = weddingDetails.groom.trim() || "Tengku";
+            const b = weddingDetails.bride.trim() || "Syamimi";
+            const initials = `${g.charAt(0).toUpperCase()} & ${b.charAt(0).toUpperCase()}`;
+            const tightInitials = `${g.charAt(0).toUpperCase()}&${b.charAt(0).toUpperCase()}`;
+
+            document.title = `${g} & ${b} — Wedding Invitation`;
+            document.getElementById('nav-monogram').textContent = initials;
+            document.getElementById('crest-monogram').textContent = tightInitials;
+            document.getElementById('door-latch-monogram').textContent = tightInitials;
+            document.getElementById('display-groom').textContent = g;
+            document.getElementById('display-bride').textContent = b;
+            document.getElementById('footer-names').textContent = `${g} & ${b}`;
+            document.getElementById('display-quote').textContent = weddingDetails.quote;
+            document.getElementById('display-venue-short').textContent = weddingDetails.venue;
+            document.getElementById('display-venue-name').textContent = weddingDetails.venue;
+            document.getElementById('display-venue-address').textContent = weddingDetails.address;
+            document.getElementById('display-dress-code').textContent = weddingDetails.dressCode;
+
+            // Update default music source if specified
+            const audioPlayer = document.getElementById('bg-music-player');
+            const audioSource = document.getElementById('bg-music-source');
+            const musicSrc = (weddingDetails.musicUrl || DEFAULT_DETAILS.musicUrl).trim();
+            if (audioPlayer && audioSource && audioSource.getAttribute('src') !== musicSrc) {
+                audioSource.setAttribute('src', musicSrc);
+                audioPlayer.load();
+            }
+
+            // Format Date & Time nicely
+            const dt = new Date(weddingDetails.datetime);
+            if (!isNaN(dt.getTime())) {
+                const dateStr = dt.toLocaleDateString('en-US', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric' });
+                const shortDateStr = dt.toLocaleDateString('en-US', { year: 'numeric', month: 'long', day: 'numeric' });
+                const timeStr = dt.toLocaleTimeString('en-US', { hour: 'numeric', minute: '2-digit' });
+                document.getElementById('display-date-formatted').textContent = dateStr;
+                document.getElementById('display-time-formatted').textContent = `Ceremony Begins at ${timeStr}`;
+                document.getElementById('footer-date').textContent = `${shortDateStr} • ${weddingDetails.venue}`;
+            }
+
+            // Update external map links dynamically
+            const encodedQuery = encodeURIComponent(`${weddingDetails.venue} ${weddingDetails.address}`);
+            document.getElementById('google-maps-link').href = `https://maps.google.com/?q=${encodedQuery}`;
+            document.getElementById('waze-link').href = `https://waze.com/ul?q=${encodedQuery}`;
+        }
+
+        // ---------------------------------------------------------------------
+        // 3. ANIMATED 3D FRENCH DOORS & LIVE COUNTDOWN TIMER
+        // ---------------------------------------------------------------------
+        let areDoorsOpen = false;
+
+        function toggleInvitationDoors(openState) {
+            const wrapper = document.getElementById('doorway-wrapper');
+            const instruction = document.getElementById('doorway-instruction');
+            if (!wrapper) return;
+
+            areDoorsOpen = typeof openState === 'boolean' ? openState : !areDoorsOpen;
+
+            if (areDoorsOpen) {
+                wrapper.classList.add('doors-open');
+                if (instruction) {
+                    instruction.textContent = "Welcome — scroll down to view our story, timeline, venue & RSVP";
+                }
+                if (!isPlayingAudio) {
+                    toggleAmbientMusic();
+                }
+            } else {
+                wrapper.classList.remove('doors-open');
+                if (instruction) {
+                    instruction.textContent = "Tap the golden latch or doors to swing them open";
+                }
+            }
+        }
+
+        function updateCountdown() {
+            const target = new Date(weddingDetails.datetime).getTime();
+            const now = Date.now();
+            const diff = Math.max(0, target - now);
+
+            const days = Math.floor(diff / (1000 * 60 * 60 * 24));
+            const hours = Math.floor((diff / (1000 * 60 * 60)) % 24);
+            const minutes = Math.floor((diff / (1000 * 60)) % 60);
+            const seconds = Math.floor((diff / 1000) % 60);
+
+            document.getElementById('cd-days').textContent = String(days).padStart(2, '0');
+            document.getElementById('cd-hours').textContent = String(hours).padStart(2, '0');
+            document.getElementById('cd-minutes').textContent = String(minutes).padStart(2, '0');
+            document.getElementById('cd-seconds').textContent = String(seconds).padStart(2, '0');
+        }
+        setInterval(updateCountdown, 1000);
+
+        // ---------------------------------------------------------------------
+        // 4. CUSTOM DEFAULT BACKGROUND MUSIC PLAYER
+        // ---------------------------------------------------------------------
+        let isPlayingAudio = false;
+
+        function updateAudioUI(playing) {
+            isPlayingAudio = playing;
+            const btnIcon = document.getElementById('audio-icon');
+            const btnLabel = document.getElementById('audio-label');
+            if (btnIcon && btnLabel) {
+                btnIcon.setAttribute('data-lucide', playing ? 'volume-2' : 'volume-x');
+                btnLabel.textContent = playing ? 'Music On' : 'Music Off';
+                lucide.createIcons();
+            }
+        }
+
+        function toggleAmbientMusic() {
+            const audioPlayer = document.getElementById('bg-music-player');
+            if (!audioPlayer) return;
+
+            if (!isPlayingAudio) {
+                audioPlayer.play()
+                    .then(() => {
+                        updateAudioUI(true);
+                    })
+                    .catch((err) => {
+                        console.warn("Audio playback error or missing audio file:", err);
+                        showToast("Could not play audio. Check your MP3 file path or upload a song in Customize.");
+                        updateAudioUI(false);
+                    });
+            } else {
+                audioPlayer.pause();
+                updateAudioUI(false);
+            }
+        }
+
+        function handleCustomAudioUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const audioUrl = URL.createObjectURL(file);
+            const audioPlayer = document.getElementById('bg-music-player');
+            const audioSource = document.getElementById('bg-music-source');
+
+            audioSource.setAttribute('src', audioUrl);
+            audioPlayer.load();
+
+            document.getElementById('edit-music-url').value = file.name;
+            document.getElementById('uploaded-audio-name').textContent = file.name;
+
+            audioPlayer.play()
+                .then(() => updateAudioUI(true))
+                .catch(() => updateAudioUI(false));
+
+            showToast(`Loaded "${file.name}" as background music!`);
+        }
+
+        // ---------------------------------------------------------------------
+        // 5. BRIDE & GROOM VIDEO / STORY REEL PLAYER
+        // ---------------------------------------------------------------------
+        const STORY_SLIDES = [
+            {
+                chapter: "Chapter I • Where It Began",
+                caption: "\"We knew from our very first conversation over rainy-day lattes that something extraordinary had started.\"",
+                image: "https://images.unsplash.com/photo-1519741497674-611481863552?auto=format&fit=crop&w=1400&q=80"
+            },
+            {
+                chapter: "Chapter II • The Proposal",
+                caption: "\"Under the autumn twilight by the lakeside, one simple question turned into our favorite 'Yes'.\"",
+                image: "https://images.unsplash.com/photo-1522673607200-164d1b6ce486?auto=format&fit=crop&w=1400&q=80"
+            },
+            {
+                chapter: "Chapter III • A Message To You",
+                caption: "\"Thank you for walking beside us. We can't wait to celebrate our wedding day with you!\"",
+                image: "https://images.unsplash.com/photo-1511285560929-80b456fea0bc?auto=format&fit=crop&w=1400&q=80"
+            }
+        ];
+
+        let currentSlideIdx = 0;
+        let isStoryPlaying = true;
+        let storyTimer = setInterval(nextStorySlide, 5500);
+
+        function setStorySlide(idx) {
+            currentSlideIdx = idx;
+            const slide = STORY_SLIDES[idx];
+            document.getElementById('slide-chapter').textContent = slide.chapter;
+            document.getElementById('slide-caption').textContent = slide.caption;
+            document.getElementById('slide-image').src = slide.image;
+
+            document.querySelectorAll('.story-dot').forEach((dot, i) => {
+                dot.className = i === idx
+                    ? 'story-dot w-5 h-2.5 rounded-full bg-gold-400 transition-all'
+                    : 'story-dot w-2.5 h-2.5 rounded-full bg-white/40 transition-all';
+            });
+        }
+
+        function nextStorySlide() {
+            if (!isStoryPlaying) return;
+            setStorySlide((currentSlideIdx + 1) % STORY_SLIDES.length);
+        }
+
+        function toggleStoryPlayback() {
+            isStoryPlaying = !isStoryPlaying;
+            document.getElementById('story-play-icon').setAttribute('data-lucide', isStoryPlaying ? 'pause' : 'play');
+            document.getElementById('story-play-text').textContent = isStoryPlaying ? 'Playing Story Reel' : 'Paused';
+            lucide.createIcons();
+        }
+
+        function loadExternalVideo() {
+            const rawUrl = document.getElementById('video-url-input').value.trim();
+            if (!rawUrl) {
+                showToast("Please paste a valid YouTube or Vimeo link.");
+                return;
+            }
+
+            let embedUrl = "";
+            const ytMatch = rawUrl.match(/(?:youtube\.com\/(?:watch\?v=|embed\/|shorts\/)|youtu\.be\/)([a-zA-Z0-9_-]{11})/);
+            const vimeoMatch = rawUrl.match(/vimeo\.com\/(?:video\/)?(\d+)/);
+
+            if (ytMatch && ytMatch[1]) {
+                embedUrl = `https://www.youtube.com/embed/${ytMatch[1]}?autoplay=1&rel=0`;
+            } else if (vimeoMatch && vimeoMatch[1]) {
+                embedUrl = `https://player.vimeo.com/video/${vimeoMatch[1]}?autoplay=1`;
+            } else {
+                showToast("Unsupported link format. Try a standard YouTube or Vimeo URL.");
+                return;
+            }
+
+            document.getElementById('story-slideshow-player').classList.add('hidden');
+            document.getElementById('local-video-player').classList.add('hidden');
+            const iframe = document.getElementById('external-video-iframe');
+            iframe.src = embedUrl;
+            iframe.classList.remove('hidden');
+            document.getElementById('reset-video-btn').classList.remove('hidden');
+            showToast("Custom video loaded!");
+        }
+
+        function handleLocalVideoUpload(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const fileURL = URL.createObjectURL(file);
+
+            document.getElementById('story-slideshow-player').classList.add('hidden');
+            document.getElementById('external-video-iframe').classList.add('hidden');
+            const videoEl = document.getElementById('local-video-player');
+            videoEl.src = fileURL;
+            videoEl.classList.remove('hidden');
+            videoEl.play();
+            document.getElementById('reset-video-btn').classList.remove('hidden');
+            showToast(`Loaded "${file.name}"`);
+        }
+
+        function resetToStoryReel() {
+            document.getElementById('external-video-iframe').src = "";
+            document.getElementById('external-video-iframe').classList.add('hidden');
+            const videoEl = document.getElementById('local-video-player');
+            videoEl.pause();
+            videoEl.classList.add('hidden');
+            document.getElementById('story-slideshow-player').classList.remove('hidden');
+            document.getElementById('reset-video-btn').classList.add('hidden');
+            document.getElementById('video-url-input').value = "";
+        }
+
+        // ---------------------------------------------------------------------
+        // 6. CALENDAR (.ICS) DOWNLOAD GENERATOR
+        // ---------------------------------------------------------------------
+        function downloadICS() {
+            const dtStart = new Date(weddingDetails.datetime);
+            const dtEnd = new Date(dtStart.getTime() + 6 * 60 * 60 * 1000);
+
+            const formatICSDate = (d) => d.toISOString().replace(/[-:]/g, '').split('.')[0] + 'Z';
+
+            const icsContent = [
+                'BEGIN:VCALENDAR',
+                'VERSION:2.0',
+                'PRODID:-//Wedding Invitation//EN',
+                'BEGIN:VEVENT',
+                `DTSTART:${formatICSDate(dtStart)}`,
+                `DTEND:${formatICSDate(dtEnd)}`,
+                `SUMMARY:${weddingDetails.groom} & ${weddingDetails.bride}'s Wedding`,
+                `LOCATION:${weddingDetails.venue}, ${weddingDetails.address}`,
+                `DESCRIPTION:We joyfully invite you to celebrate the wedding of ${weddingDetails.groom} & ${weddingDetails.bride}.`,
+                'END:VEVENT',
+                'END:VCALENDAR'
+            ].join('\r\n');
+
+            const blob = new Blob([icsContent], { type: 'text/calendar;charset=utf-8' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${weddingDetails.groom}_${weddingDetails.bride}_Wedding.ics`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Calendar invite (.ics) downloaded!");
+        }
+
+        // ---------------------------------------------------------------------
+        // 7. RSVP & LIVE GUEST WISHES WALL (WITH LOCALSTORAGE)
+        // ---------------------------------------------------------------------
+        const INITIAL_RSVPS = [
+            {
+                id: 1,
+                name: "Emy & Aeris",
+                attendance: "accept",
+                pax: 2,
+                meal: "Standard / Halal",
+                wish: "Wishing you both a lifetime of endless laughter, patience, and adventure together. Counting down the days!",
+                timestamp: "2 hours ago"
+            },
+            {
+                id: 2,
+                name: "Anix & Emir",
+                attendance: "accept",
+                pax: 2,
+                meal: "Standard / Halal",
+                wish: "May your marriage be blessed with warmth, harmony, and unconditional love. So proud of you both!",
+                timestamp: "19 hours ago"
+            },
+            {
+                id: 3,
+                name: "Ida Setiu",
+                attendance: "accept",
+                pax: 1,
+                meal: "Vegetarian",
+                wish: "Barakallahu lakuma! Can't wait to witness your special day at The Glasshouse.",
+                timestamp: "Yesterday"
+            }
+        ];
+
+        let rsvpList = JSON.parse(localStorage.getItem('wedding_rsvps_v1')) || INITIAL_RSVPS;
+
+        function togglePaxField() {
+            const status = document.querySelector('input[name="attendance"]:checked').value;
+            const detailsGroup = document.getElementById('attending-details-group');
+            detailsGroup.style.display = status === 'accept' ? 'grid' : 'none';
+        }
+
+        function renderWishesWall() {
+            const wall = document.getElementById('wishes-wall');
+            wall.innerHTML = '';
+
+            let totalSeats = 0;
+            rsvpList.forEach(item => {
+                if (item.attendance === 'accept') {
+                    totalSeats += Number(item.pax) || 1;
+                }
+
+                const badgeClass = item.attendance === 'accept'
+                    ? 'bg-sage-100 text-sage-800'
+                    : 'bg-ivoryDark text-muted';
+                const badgeLabel = item.attendance === 'accept'
+                    ? `Attending (${item.pax} pax)`
+                    : 'Sending Wishes';
+
+                const card = document.createElement('div');
+                card.className = 'bg-white/85 backdrop-blur-md p-5 rounded-2xl border border-gold-300/40 shadow-sm transition-all hover:border-gold-400';
+                card.innerHTML = `
+                    <div class="flex items-start justify-between gap-2 mb-2">
+                        <div>
+                            <h4 class="font-semibold text-sm text-charcoal">${escapeHTML(item.name)}</h4>
+                            <span class="text-[11px] text-muted">${escapeHTML(item.timestamp || 'Just now')}</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-full text-[11px] font-medium ${badgeClass}">
+                            ${badgeLabel}
+                        </span>
+                    </div>
+                    <p class="font-serif italic text-base text-charcoal/90 leading-relaxed">
+                        "${escapeHTML(item.wish || 'Congratulations on your wedding day!')}"
+                    </p>
+                `;
+                wall.appendChild(card);
+            });
+
+            document.getElementById('total-rsvp-count').textContent = rsvpList.length;
+            document.getElementById('total-pax-count').textContent = totalSeats;
+        }
+
+        function handleRSVPSubmit(event) {
+            event.preventDefault();
+            const name = document.getElementById('guest-name').value.trim();
+            const attendance = document.querySelector('input[name="attendance"]:checked').value;
+            const pax = attendance === 'accept' ? parseInt(document.getElementById('guest-pax').value, 10) : 0;
+            const meal = attendance === 'accept' ? document.getElementById('guest-meal').value : 'N/A';
+            const wish = document.getElementById('guest-wish').value.trim() || "Wishing you a lifetime of love and happiness!";
+
+            const newEntry = {
+                id: Date.now(),
+                name,
+                attendance,
+                pax,
+                meal,
+                wish,
+                timestamp: "Just now"
+            };
+
+            rsvpList.unshift(newEntry);
+            localStorage.setItem('wedding_rsvps_v1', JSON.stringify(rsvpList));
+            renderWishesWall();
+
+            document.getElementById('rsvp-form').classList.add('hidden');
+            document.getElementById('rsvp-confirmation-card').classList.remove('hidden');
+            document.getElementById('conf-name').textContent = name;
+            document.getElementById('conf-summary').textContent = attendance === 'accept'
+                ? `We have reserved ${pax} seat(s) (${meal}) for you and posted your message to the Wishes Wall.`
+                : `Thank you for letting us know. Your warm wishes have been added to our guestbook.`;
+
+            showToast("RSVP Confirmed! Thank you.");
+        }
+
+        function resetRSVPForm() {
+            document.getElementById('rsvp-form').reset();
+            togglePaxField();
+            document.getElementById('rsvp-form').classList.remove('hidden');
+            document.getElementById('rsvp-confirmation-card').classList.add('hidden');
+        }
+
+        // ---------------------------------------------------------------------
+        // 8. PASSWORD VERIFICATION & MODALS: CUSTOMIZE INVITATION & GUEST LIST
+        // ---------------------------------------------------------------------
+        function requestCustomizeAccess() {
+            if (isCustomizeUnlocked) {
+                openCustomizeModal();
+                return;
+            }
+            const pwInput = document.getElementById('customize-password-input');
+            const errMsg = document.getElementById('password-error-msg');
+            pwInput.value = '';
+            errMsg.classList.add('hidden');
+            document.getElementById('password-modal').classList.remove('hidden');
+            setTimeout(() => pwInput.focus(), 50);
+        }
+
+        function closePasswordModal() {
+            document.getElementById('password-modal').classList.add('hidden');
+        }
+
+        function verifyCustomizePassword(event) {
+            event.preventDefault();
+            const entered = document.getElementById('customize-password-input').value.trim();
+            const errMsg = document.getElementById('password-error-msg');
+
+            if (entered === CUSTOMIZE_PASSWORD) {
+                isCustomizeUnlocked = true;
+                errMsg.classList.add('hidden');
+                closePasswordModal();
+                openCustomizeModal();
+                showToast("Customize mode unlocked!");
+            } else {
+                errMsg.classList.remove('hidden');
+                document.getElementById('customize-password-input').select();
+            }
+        }
+
+        function openCustomizeModal() {
+            document.getElementById('edit-groom').value = weddingDetails.groom;
+            document.getElementById('edit-bride').value = weddingDetails.bride;
+            document.getElementById('edit-datetime').value = weddingDetails.datetime;
+            document.getElementById('edit-venue').value = weddingDetails.venue;
+            document.getElementById('edit-address').value = weddingDetails.address;
+            document.getElementById('edit-quote').value = weddingDetails.quote;
+            document.getElementById('edit-dress').value = weddingDetails.dressCode;
+            document.getElementById('edit-music-url').value = weddingDetails.musicUrl || DEFAULT_DETAILS.musicUrl;
+            document.getElementById('uploaded-audio-name').textContent = '';
+            document.getElementById('customize-modal').classList.remove('hidden');
+        }
+
+        function closeCustomizeModal() {
+            document.getElementById('customize-modal').classList.add('hidden');
+        }
+
+        function saveCustomDetails(event) {
+            event.preventDefault();
+            const musicInputVal = document.getElementById('edit-music-url').value.trim();
+            weddingDetails = {
+                groom: document.getElementById('edit-groom').value,
+                bride: document.getElementById('edit-bride').value,
+                datetime: document.getElementById('edit-datetime').value,
+                venue: document.getElementById('edit-venue').value,
+                address: document.getElementById('edit-address').value,
+                quote: document.getElementById('edit-quote').value,
+                dressCode: document.getElementById('edit-dress').value,
+                musicUrl: musicInputVal || DEFAULT_DETAILS.musicUrl
+            };
+            localStorage.setItem('wedding_details_v1', JSON.stringify(weddingDetails));
+            applyWeddingDetails();
+            updateCountdown();
+            closeCustomizeModal();
+            showToast("Invitation details updated!");
+        }
+
+        function resetCustomDetails() {
+            weddingDetails = { ...DEFAULT_DETAILS };
+            localStorage.removeItem('wedding_details_v1');
+            applyWeddingDetails();
+            updateCountdown();
+            closeCustomizeModal();
+            showToast("Restored default wedding details.");
+        }
+
+        function openGuestListModal() {
+            const tbody = document.getElementById('guest-table-body');
+            tbody.innerHTML = '';
+
+            rsvpList.forEach(g => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td class="py-3 px-2 font-medium text-charcoal">${escapeHTML(g.name)}</td>
+                    <td class="py-3 px-2">
+                        <span class="px-2 py-0.5 rounded-full text-[11px] ${g.attendance === 'accept' ? 'bg-sage-100 text-sage-800' : 'bg-ivoryDark text-muted'}">
+                            ${g.attendance === 'accept' ? 'Accepts' : 'Declines'}
+                        </span>
+                    </td>
+                    <td class="py-3 px-2">${g.pax}</td>
+                    <td class="py-3 px-2 text-muted">${escapeHTML(g.meal)}</td>
+                `;
+                tbody.appendChild(tr);
+            });
+
+            document.getElementById('guestlist-modal').classList.remove('hidden');
+        }
+
+        function closeGuestListModal() {
+            document.getElementById('guestlist-modal').classList.add('hidden');
+        }
+
+        function exportGuestsCSV() {
+            const headers = ['Guest Name', 'Attendance', 'Pax', 'Meal Preference', 'Wishes'];
+            const rows = rsvpList.map(g => [
+                `"${g.name.replace(/"/g, '""')}"`,
+                g.attendance === 'accept' ? 'Attending' : 'Declined',
+                g.pax,
+                `"${g.meal.replace(/"/g, '""')}"`,
+                `"${(g.wish || '').replace(/"/g, '""')}"`
+            ]);
+
+            const csvString = [headers.join(','), ...rows.map(r => r.join(','))].join('\n');
+            const blob = new Blob([csvString], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            link.href = URL.createObjectURL(blob);
+            link.download = `${weddingDetails.groom}_${weddingDetails.bride}_Guest_List.csv`;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+            showToast("Guest list CSV downloaded!");
+        }
+
+        // ---------------------------------------------------------------------
+        // 9. SCROLL REVEAL OBSERVER & UTILITIES
+        // ---------------------------------------------------------------------
+        function initScrollAnimations() {
+            const observer = new IntersectionObserver((entries) => {
+                entries.forEach(entry => {
+                    if (entry.isIntersecting) {
+                        entry.target.classList.add('is-visible');
+                    }
+                });
+            }, { threshold: 0.12 });
+
+            document.querySelectorAll('.reveal-on-scroll').forEach(el => observer.observe(el));
+        }
+
+        // ---------------------------------------------------------------------
+        // 10. INTERACTIVE SPARKLE TRAIL & TOUCH / BUTTON SPARKLE BURST
+        // ---------------------------------------------------------------------
+        function initSparkleEffects() {
+            const sparkleCanvas = document.getElementById('sparkle-effects-canvas');
+            if (!sparkleCanvas) return;
+
+            const ctx = sparkleCanvas.getContext('2d');
+            if (!ctx) return;
+
+            const particles = [];
+            const maxParticles = 240;
+            const palette = [
+                { r: 212, g: 179, b: 117 },
+                { r: 245, g: 219, b: 158 },
+                { r: 255, g: 253, b: 249 },
+                { r: 140, g: 163, b: 140 }
+            ];
+
+            let width = window.innerWidth;
+            let height = window.innerHeight;
+            let dpr = Math.min(window.devicePixelRatio || 1, 2);
+            let lastTrailTime = 0;
+
+            function resizeSparkleCanvas() {
+                width = window.innerWidth;
+                height = window.innerHeight;
+                dpr = Math.min(window.devicePixelRatio || 1, 2);
+                sparkleCanvas.width = Math.floor(width * dpr);
+                sparkleCanvas.height = Math.floor(height * dpr);
+                ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+            }
+
+            window.addEventListener('resize', resizeSparkleCanvas, { passive: true });
+            resizeSparkleCanvas();
+
+            function createSparkle(x, y, options = {}) {
+                if (particles.length >= maxParticles) {
+                    particles.shift();
+                }
+                const color = palette[Math.floor(Math.random() * palette.length)];
+                const angle = options.angle !== undefined ? options.angle : Math.random() * Math.PI * 2;
+                const speed = options.speed !== undefined ? options.speed : (0.5 + Math.random() * 1.4);
+
+                particles.push({
+                    x,
+                    y,
+                    vx: Math.cos(angle) * speed + (options.driftX || 0),
+                    vy: Math.sin(angle) * speed + (options.driftY || -0.35),
+                    size: options.size !== undefined ? options.size : (1.8 + Math.random() * 2.8),
+                    alpha: 1,
+                    decay: options.decay !== undefined ? options.decay : (0.02 + Math.random() * 0.018),
+                    rotation: Math.random() * Math.PI * 2,
+                    rotSpeed: (Math.random() - 0.5) * 0.14,
+                    isStar: options.isStar !== undefined ? options.isStar : (Math.random() > 0.35),
+                    drag: options.drag !== undefined ? options.drag : 0.96,
+                    gravity: options.gravity !== undefined ? options.gravity : 0.025,
+                    color
+                });
+            }
+
+            function spawnTrailSparkles(x, y, count = 2) {
+                for (let i = 0; i < count; i++) {
+                    const jitterX = (Math.random() - 0.5) * 10;
+                    const jitterY = (Math.random() - 0.5) * 10;
+                    createSparkle(x + jitterX, y + jitterY, {
+                        speed: 0.25 + Math.random() * 0.85,
+                        driftY: -0.25 - Math.random() * 0.45,
+                        size: 1.5 + Math.random() * 2.2,
+                        decay: 0.026 + Math.random() * 0.016,
+                        drag: 0.94,
+                        gravity: 0.015
+                    });
+                }
+            }
+
+            function spawnSparkleBurst(x, y, intensity = 1) {
+                const count = Math.round(22 * intensity);
+                for (let i = 0; i < count; i++) {
+                    const baseAngle = (i / count) * Math.PI * 2 + (Math.random() - 0.5) * 0.35;
+                    const burstSpeed = (1.6 + Math.random() * 4.2) * intensity;
+                    createSparkle(x, y, {
+                        angle: baseAngle,
+                        speed: burstSpeed,
+                        driftY: -0.4,
+                        size: (2.2 + Math.random() * 3.4) * Math.min(1.25, Math.max(0.85, intensity)),
+                        decay: 0.017 + Math.random() * 0.014,
+                        drag: 0.945,
+                        gravity: 0.045,
+                        isStar: i % 2 === 0 || Math.random() > 0.4
+                    });
+                }
+            }
+
+            window.addEventListener('mousemove', (e) => {
+                const now = performance.now();
+                if (now - lastTrailTime < 22) return;
+                lastTrailTime = now;
+                spawnTrailSparkles(e.clientX, e.clientY, 2);
+            }, { passive: true });
+
+            window.addEventListener('touchmove', (e) => {
+                if (!e.touches || e.touches.length === 0) return;
+                const now = performance.now();
+                if (now - lastTrailTime < 24) return;
+                lastTrailTime = now;
+                const touch = e.touches[0];
+                spawnTrailSparkles(touch.clientX, touch.clientY, 2);
+            }, { passive: true });
+
+            window.addEventListener('touchstart', (e) => {
+                if (!e.touches || e.touches.length === 0) return;
+                const touch = e.touches[0];
+                spawnSparkleBurst(touch.clientX, touch.clientY, 1.05);
+            }, { passive: true });
+
+            window.addEventListener('click', (e) => {
+                const interactiveEl = e.target.closest('button, a, label, [role="button"]');
+                const intensity = interactiveEl ? 1.35 : 0.95;
+                spawnSparkleBurst(e.clientX, e.clientY, intensity);
+            }, { passive: true });
+
+            function drawFourPointSparkle(x, y, radius, rotation, rgbaStr, glowStr) {
+                ctx.save();
+                ctx.translate(x, y);
+                ctx.rotate(rotation);
+                ctx.shadowColor = glowStr;
+                ctx.shadowBlur = radius * 3.2;
+                ctx.fillStyle = rgbaStr;
+
+                const inner = radius * 0.28;
+                ctx.beginPath();
+                ctx.moveTo(0, -radius * 1.45);
+                ctx.quadraticCurveTo(inner, -inner, radius * 1.45, 0);
+                ctx.quadraticCurveTo(inner, inner, 0, radius * 1.45);
+                ctx.quadraticCurveTo(-inner, inner, -radius * 1.45, 0);
+                ctx.quadraticCurveTo(-inner, -inner, 0, -radius * 1.45);
+                ctx.closePath();
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function drawGlowDot(x, y, radius, rgbaStr, glowStr) {
+                ctx.save();
+                ctx.shadowColor = glowStr;
+                ctx.shadowBlur = radius * 3.5;
+                ctx.fillStyle = rgbaStr;
+                ctx.beginPath();
+                ctx.arc(x, y, radius * 0.75, 0, Math.PI * 2);
+                ctx.fill();
+                ctx.restore();
+            }
+
+            function renderSparkles() {
+                requestAnimationFrame(renderSparkles);
+                ctx.clearRect(0, 0, width, height);
+
+                for (let i = particles.length - 1; i >= 0; i--) {
+                    const p = particles[i];
+                    p.x += p.vx;
+                    p.y += p.vy;
+                    p.vx *= p.drag;
+                    p.vy = p.vy * p.drag + p.gravity;
+                    p.rotation += p.rotSpeed;
+                    p.alpha -= p.decay;
+
+                    if (p.alpha <= 0.01) {
+                        particles.splice(i, 1);
+                        continue;
+                    }
+
+                    const clampedAlpha = Math.max(0, Math.min(1, p.alpha));
+                    const rgbaStr = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${clampedAlpha.toFixed(3)})`;
+                    const glowStr = `rgba(${p.color.r}, ${p.color.g}, ${p.color.b}, ${(clampedAlpha * 0.85).toFixed(3)})`;
+
+                    if (p.isStar) {
+                        drawFourPointSparkle(p.x, p.y, p.size * clampedAlpha + 0.6, p.rotation, rgbaStr, glowStr);
+                    } else {
+                        drawGlowDot(p.x, p.y, p.size * clampedAlpha + 0.5, rgbaStr, glowStr);
+                    }
+                }
+            }
+
+            renderSparkles();
+        }
+
+        function showToast(msg) {
+            const toast = document.getElementById('toast-banner');
+            document.getElementById('toast-message').textContent = msg;
+            toast.classList.remove('translate-x-full', 'opacity-0');
+            setTimeout(() => {
+                toast.classList.add('translate-x-full', 'opacity-0');
+            }, 3200);
+        }
+
+        function escapeHTML(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;');
+        }
+
+        // Initialize everything on Window Load
+        window.addEventListener('load', () => {
+            applyWeddingDetails();
+            updateCountdown();
+            renderWishesWall();
+            initScrollAnimations();
+            initFloral3DBackground();
+            initSparkleEffects();
+        });
+    </script>
+</body>
+</html>
